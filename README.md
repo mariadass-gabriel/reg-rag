@@ -193,10 +193,9 @@ accordingly.
 - Timings were measured with other jobs sharing the GPU, so they are upper bounds.
 - The Docker image was built and `/health` and `/ask` were checked locally (first `/ask` took
   about 9 s on CPU in Docker Desktop); the compose LLM profile was not run.
-- **CI has not been run on GitHub yet** (no remote). Checked locally instead: the workflow
-  parses as valid YAML (actionlint not available), and its commands (ruff, style checker,
-  pytest) pass in a clean virtualenv holding only the dependencies the workflow installs.
-  The Docker build step of the workflow is untested.
+- **CI**: first GitHub Actions run on 2026-11-09 (commit 9edba86): both jobs passed, lint and
+  tests (ruff, style checker, pytest) and the Docker image build (not pushed anywhere). The
+  compose LLM profile was not run.
 
 ## Possible improvements
 
