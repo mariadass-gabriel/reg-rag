@@ -39,7 +39,8 @@ LLM-generated, not manually validated eval set; small corpus near ceiling at rec
 quantized models as generator and judge (faithfulness score not interpretable); LoRA
 overfits quickly with
 this little data; agent answers not judged and one inspected answer was wrong; timings are
-upper bounds; compose LLM profile and GitHub Actions not run. See README "Limitations".
+upper bounds; compose LLM profile not run; CI not yet run on GitHub (its lint and test
+commands pass locally in a clean venv). See README "Limitations".
 
 ## What remains
 
