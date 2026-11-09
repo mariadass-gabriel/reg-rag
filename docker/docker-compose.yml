@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      REGRAG_LLM_BACKEND: ${REGRAG_LLM_BACKEND:-extractive}
+      REGRAG_LLM_BASE_URL: ${REGRAG_LLM_BASE_URL:-http://llm:8080/v1}
+      REGRAG_LLM_API_KEY: ${REGRAG_LLM_API_KEY:-}
+      REGRAG_LLM_MODEL_NAME: ${REGRAG_LLM_MODEL_NAME:-qwen2.5-3b-instruct}
+      REGRAG_CONFIG: ${REGRAG_CONFIG:-C}
+
+  # Optional local CPU LLM server (OpenAI-compatible). Start with: --profile llm
+  llm:
+    profiles: ["llm"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-hf", "Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - llm-cache:/root/.cache
+
+volumes:
+  llm-cache:

@@ -1,0 +1,10 @@
+.venv
+.git
+logs
+models
+results
+data/raw
+data/eval
+notebooks
+tests
+__pycache__

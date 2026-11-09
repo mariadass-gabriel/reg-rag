@@ -1,0 +1,44 @@
+[project]
+name = "reg-rag"
+version = "0.1.0"
+description = "Evaluated and deployable RAG for DORA, NIS2 and the ANSSI approval guide"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "numpy==2.5.4",
+    "pandas==3.1.1",
+    "rank-bm25==0.2.2",
+    "pypdf==7.0.0",
+    "beautifulsoup4==4.15.0",
+    "lxml==6.1.3",
+    "httpx==0.28.1",
+    "fastapi==0.162.2",
+    "uvicorn==0.54.0",
+    "pydantic==2.14.3",
+    "sentence-transformers==6.2.0",
+    "torch==2.15.0",
+    "transformers==5.22.2"]
+
+[project.optional-dependencies]
+mlx = ["mlx==0.32.4", "mlx-lm==0.32.2"]
+dev = ["pytest==9.2.0", "ruff==0.17.4", "matplotlib==3.11.2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B"]
+ignore = ["B905"]

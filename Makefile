@@ -1,0 +1,42 @@
+PY ?= .venv/bin/python
+export PYTHONPATH := src
+
+.PHONY: setup ingest index questions eval-retrieval eval-answers eval
+.PHONY: train-lora serve test lint docker
+
+setup:
+	python3 -m uv venv --python 3.12 .venv
+	python3 -m uv pip install --python $(PY) -e ".[mlx,dev]"
+
+ingest:
+	$(PY) -m regrag.ingestion.pipeline
+
+index:
+	$(PY) -m regrag.retrieval.build
+
+questions:
+	$(PY) -m regrag.evaluation.evalset
+
+eval-retrieval:
+	$(PY) -m regrag.evaluation.retrieval_eval A,B,C
+
+eval-answers:
+	$(PY) -m regrag.evaluation.answer_eval
+
+eval: eval-retrieval eval-answers
+
+train-lora:
+	$(PY) -m regrag.lora.pipeline
+
+serve:
+	$(PY) -m uvicorn regrag.api.app:default_app --factory --host 0.0.0.0 --port 8000
+
+test:
+	$(PY) -m pytest -q
+
+lint:
+	$(PY) -m ruff check src tests scripts
+	$(PY) scripts/check_style.py
+
+docker:
+	docker build -f docker/Dockerfile -t reg-rag:latest .
