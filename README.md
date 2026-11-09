@@ -79,6 +79,9 @@ incident-notification deadlines, DORA vs NIS2) shows the weakness; see Limitatio
 
 ## How to run
 
+The full evaluation pipeline (make ingest to make eval-agent) runs on Apple Silicon (MLX). To
+try the project without a Mac, use the Docker image below (extractive fallback, no LLM needed).
+
 ```bash
 make setup          # Python 3.12 venv with uv, installs mlx extras
 make ingest         # download sources, parse, chunk
