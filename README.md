@@ -77,8 +77,8 @@ chunking is slightly better in this setup; significance was not tested for this 
 Mini-agent vs single-shot RAG, 8 multi-step questions (`results/agent_vs_rag.json`): the
 agent (3 tools, at most 5 steps) retrieved on average 94% of the gold articles versus 81% for
 one RAG pass, a difference of +0.125 [0.000, 0.313], **not significant** with n = 8. Evidence
-coverage is not answer quality: the agent's answers were not judged, and the first one reads
-wrongly about DORA deadlines, so treat the agent as a working prototype, not a measured gain.
+coverage is not answer quality, and the answers were not judged. The first scenario (initial
+incident-notification deadlines, DORA vs NIS2) shows the weakness; see Limitations.
 
 ## How to run
 
@@ -171,7 +171,19 @@ accordingly.
   disjoint by article (0 shared units, 0 shared questions, `data/lora/leak_report.json`).
   Result: no gain. The depth study of the reranker and the multi-seed LoRA runs were skipped.
 - **Agent**: 8 scenarios, evidence coverage only, no answer-quality judgment, so no claim of
-  superiority. The model-based agent can also produce wrong answers despite good evidence.
+  superiority. Checked against the source text on the DORA/NIS2 notification question. In
+  DORA art. 19(4) the initial notification, intermediate and final reports are due "dans les
+  delais a fixer conformement a l'article 20" (deadlines set by technical standards; the
+  regulation itself gives no hours). In NIS2 art. 23(4): early warning within 24 h, incident
+  notification within 72 h, intermediate report on request, final report within one month.
+  The agent said DORA gives no precise deadline and cited arts. 19 and 20 (correct), but then
+  invented that each entity sets its own deadlines by size and risk profile, treated the NIS2
+  24 h early warning as separate from the "initial notification", and omitted the one-month
+  final report. So the answer is partly wrong. A prompt rule ("say only what the
+  observations say") was tried and made it worse (that scenario then returned no evidence and
+  a wrong "no deadlines specified"; coverage fell to 0.812, same as RAG), so it was reverted;
+  the attempt is saved in `results/agent_vs_rag_prompt_attempt.json`. The cause is the 7B
+  model's synthesis, not retrieval, and was not fixed.
 - **Corpus**: the ANSSI document is the 2025 edition (the older guide was behind a bot
   challenge and not scraped). Recitals are excluded. Tables and figures in PDFs are not
   extracted. Not legal advice.

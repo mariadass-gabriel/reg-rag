@@ -108,7 +108,9 @@ repository provides a Dockerfile (CPU Linux), a compose file and CI only.
 - Answer generation and judging: 80 questions, configs A and C only. B was dropped after
   partial generation; D answers were not generated because D retrieval equals C.
 - The reranker depth sensitivity study was started and cancelled; it is not reported.
-- Agent: 3 tools, 8 scenarios, evidence-coverage metric only.
+- Agent: 3 tools, 8 scenarios, evidence-coverage metric only. A stricter system prompt was
+  tried after finding a partly wrong answer on notification deadlines; it lowered coverage
+  (0.812) and worsened that answer, so it was reverted (`results/agent_vs_rag_prompt_attempt.json`).
 - LoRA: one seed, one run; no hyperparameter search.
 - Cloud deployment is out of scope; only Docker, compose and CI are provided.
 - The first judge call failed because the Mistral chat template rejects a system role; the
@@ -121,10 +123,11 @@ repository provides a Dockerfile (CPU Linux), a compose file and CI only.
 | Embedding 3 chunkings (329 + 820 + 508 chunks) | about 20 s |
 | Eval question generation (130 chunks, 14B) | 1418 s |
 | Retrieval eval, config C on 249 questions (alone) | 306 s |
-| Chunking sensitivity (A, B, C on 3 chunkings) | about 1560 s |
-| Answer generation, 80 questions, config A / C | about 25 min each, memory-bound |
-| Judge, 80 answers per config (Mistral-7B) | about 20 min each |
+| Retrieval eval incl. chunking sensitivity (A, B, C on 3 chunkings, cumulative) | 1562 s |
+| Answer generation, 80 questions, config A | about 30 min (70 answers at 1597 s, contended) |
+| Answer generation, 80 questions, config C | slower, swap-bound; not timed precisely |
+| Judge, 80 answers per config (Mistral-7B) | not timed precisely (tens of minutes, contended) |
 | LoRA teacher data (100 chunks, 7B) | 741 s |
 | LoRA training, 3 epochs (1.5B) | about 130 s |
 | Config D / D0 retrieval eval (rewriting + rerank) | 1052 s / 1118 s |
-| Agent vs RAG, 8 scenarios | about 10 min |
+| Agent vs RAG, 8 scenarios | about 10 min (not logged precisely) |
