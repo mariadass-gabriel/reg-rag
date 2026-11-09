@@ -5,14 +5,6 @@ with a RAG that compares dense, hybrid and reranked retrieval using bootstrap co
 intervals; on 249 LLM-generated questions (not reviewed by hand), hybrid + reranker (C) beats
 dense alone (A) on recall@5 (0.988 vs 0.916) and MRR (0.917 vs 0.779).
 
-**Problem.** Compliance teams in banks and cybersecurity need cited answers from long French
-regulatory texts, and a way to know whether the system can be trusted.
-**Approach.** A French RAG over DORA, NIS2 and the ANSSI homologation guide: dense, hybrid
-(BM25 + dense) and cross-encoder-reranked retrieval, article-level citations, refusal on weak
-context, a FastAPI service, a Docker image, and a measured evaluation with bootstrap intervals.
-**Main result.** On 249 held-out French questions, recall@5 goes from 0.916 (dense) to 0.968
-(hybrid) to 0.988 (hybrid + reranker); MRR goes from 0.779 to 0.917, and the reranker gain on
-MRR is significant over both other configurations.
 **What I learned.** Hybrid + reranking is a clear, measurable win; a small LoRA query rewriter
 trained on 178 synthetic pairs gave no gain (an honest null result); and with 80 answers and a
 7B judge, answer-level differences stay within the noise.
