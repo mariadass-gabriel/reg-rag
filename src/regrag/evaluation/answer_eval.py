@@ -13,7 +13,7 @@ from regrag.evaluation.judge import citation_metrics, judge_correctness, judge_f
 from regrag.evaluation.metrics import bootstrap_ci, paired_diff_ci, verdict
 from regrag.evaluation.retrieval_eval import load_eval
 from regrag.generation.backends import MLXBackend
-from regrag.generation.rag import REFUSAL, answer_question
+from regrag.generation.rag import answer_question
 from regrag.ingestion.chunking import load_jsonl
 from regrag.retrieval.embedders import SentenceEmbedder
 from regrag.retrieval.index import load_index
@@ -87,7 +87,8 @@ def judge_stage(names: list[str]) -> None:
             if ans["id"] in skip:
                 continue
             row = gold[ans["id"]]
-            context = "\n\n".join(f"[{i}] {h['text']}" for i, h in enumerate(ans["hits"], 1))
+            blocks = [f"[{i}] " + h["text"] for i, h in enumerate(ans["hits"], 1)]
+            context = "\n\n".join(blocks)
             cites = citation_metrics(ans["answer"], ans["hits"], row["gold_unit"])
             if ans["refused"]:
                 faith, corr = None, 0.0

@@ -1,0 +1,3 @@
+config,n,refusal_rate,gold_in_context,faithfulness,faithfulness_lo,faithfulness_hi,correctness,correctness_lo,correctness_hi,has_citation,has_citation_lo,has_citation_hi,gold_cited,gold_cited_lo,gold_cited_hi,cite_precision,cite_precision_lo,cite_precision_hi
+A,80,0.0375,0.975,0.9974747474747474,0.9924242424242424,1.0,0.8125,0.7375,0.88125,0.8375,0.7625,0.9125,0.825,0.7375,0.9125,0.79375,0.709375,0.878125
+C,80,0.0,1.0,1.0,1.0,1.0,0.85625,0.79375,0.9125,0.9375,0.8875,0.9875,0.875,0.8,0.95,0.865,0.7875,0.9375

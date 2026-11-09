@@ -1,0 +1,7 @@
+{
+ "train_units": 64,
+ "unit_overlap": 0,
+ "question_overlap": 0,
+ "n_train": 178,
+ "n_valid": 20
+}

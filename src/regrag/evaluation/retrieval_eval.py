@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from regrag.config import EMBED_MODEL, EVAL_DIR, INDEX_DIR, RERANK_MODEL, RESULTS
+from regrag.config import EMBED_MODEL, EVAL_DIR, RERANK_MODEL, RESULTS
 from regrag.evaluation.metrics import (
     bootstrap_ci, paired_diff_ci, relevance, retrieval_scores, verdict)
 from regrag.ingestion.chunking import CHUNKINGS, load_jsonl
@@ -51,18 +51,8 @@ def fmt(summary: dict, metric: str) -> str:
     return f"{summary[metric]:.3f} [{summary[f'{metric}_lo']:.3f}, {summary[f'{metric}_hi']:.3f}]"
 
 
-def run(configs: list[str], rewriter=None) -> None:
-    rows = load_eval()
-    embedder = SentenceEmbedder(EMBED_MODEL)
-    reranker = CrossEncoderReranker(RERANK_MODEL)
-    RESULTS.mkdir(exist_ok=True)
-    start = time.time()
-    main_pq: dict[str, list[dict]] = {}
-    index = load_index("article300")
-    retriever = Retriever(index, embedder, reranker, rewriter)
-    for config in configs:
-        main_pq[config] = per_question(retriever, rows, config)
-        print(f"main {config} done {time.time() - start:.0f}s", flush=True)
+def write_main_tables(main_pq: dict[str, list[dict]]) -> None:
+    names = list(main_pq)
     table = pd.DataFrame([{"config": c, **summarize(pq)} for c, pq in main_pq.items()])
     table.to_csv(RESULTS / "retrieval_main.csv", index=False)
     md = ["| Config | " + " | ".join(METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]
@@ -70,7 +60,6 @@ def run(configs: list[str], rewriter=None) -> None:
         cells = " | ".join(fmt(r, m) for m in METRICS)
         md.append(f"| {r.config} | {cells} |")
     pairs = []
-    names = list(main_pq)
     for i, a in enumerate(names):
         for b in names[:i]:
             for metric in ("recall@5", "mrr"):
@@ -86,6 +75,22 @@ def run(configs: list[str], rewriter=None) -> None:
     by_doc["config"] = [c for c in names for _ in main_pq[c]]
     by_doc.groupby(["config", "doc"])[METRICS].mean().round(3).to_csv(
         RESULTS / "retrieval_by_doc.csv")
+
+
+def run(configs: list[str], rewriter=None) -> None:
+    rows = load_eval()
+    embedder = SentenceEmbedder(EMBED_MODEL)
+    reranker = CrossEncoderReranker(RERANK_MODEL)
+    RESULTS.mkdir(exist_ok=True)
+    start = time.time()
+    main_pq: dict[str, list[dict]] = {}
+    index = load_index("article300")
+    retriever = Retriever(index, embedder, reranker, rewriter)
+    for config in configs:
+        main_pq[config] = per_question(retriever, rows, config)
+        print(f"main {config} done {time.time() - start:.0f}s", flush=True)
+    names = list(main_pq)
+    write_main_tables(main_pq)
     sens = []
     for chunking in CHUNKINGS:
         idx = load_index(chunking)
@@ -95,13 +100,7 @@ def run(configs: list[str], rewriter=None) -> None:
             sens.append({"chunking": chunking, "n_chunks": len(idx.chunks), "config": config, **s})
         print(f"sensitivity {chunking} done {time.time() - start:.0f}s", flush=True)
     pd.DataFrame(sens).to_csv(RESULTS / "sensitivity_chunking.csv", index=False)
-    depth = []
-    for rd in (5, 10, 20, 40):
-        ret = Retriever(index, embedder, reranker, rewriter, rerank_depth=rd)
-        s = summarize(per_question(ret, rows, "C"))
-        depth.append({"rerank_depth": rd, **s})
-    pd.DataFrame(depth).to_csv(RESULTS / "sensitivity_rerank_depth.csv", index=False)
-    print(f"index={INDEX_DIR.name} total {time.time() - start:.0f}s")
+    print(f"total {time.time() - start:.0f}s")
 
 
 if __name__ == "__main__":

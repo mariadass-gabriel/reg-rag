@@ -19,8 +19,13 @@ class MLXBackend:
         from mlx_lm import generate
         from mlx_lm.sample_utils import make_sampler
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        prompt = self.tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True, tokenize=False)
+        try:
+            prompt = self.tokenizer.apply_chat_template(
+                messages, add_generation_prompt=True, tokenize=False)
+        except Exception:
+            merged = [{"role": "user", "content": f"{system}\n\n{user}"}]
+            prompt = self.tokenizer.apply_chat_template(
+                merged, add_generation_prompt=True, tokenize=False)
         return generate(
             self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens,
             sampler=make_sampler(temp=0.0)).strip()

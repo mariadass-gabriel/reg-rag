@@ -86,3 +86,45 @@ including a llama.cpp server) or `extractive` (no LLM, default in the container)
 
 Cloud deployment is deliberately out of scope (the price-api project already covers it). The
 repository provides a Dockerfile (CPU Linux), a compose file and CI only.
+
+## LoRA (phase 2)
+
+- Task: query rewriting (user question to formal regulatory query). Base model
+  Qwen2.5-1.5B-Instruct (bf16), trained with mlx-lm LoRA (8 layers, lr 1e-4, batch 4,
+  3 epochs of 45 steps, one subprocess per epoch so per-epoch loss is printed).
+- Data: the 7B teacher reads a training-pool chunk and writes an informal question plus a
+  formal query (100 chunks, 198 pairs, split 178 train / 20 validation).
+- No leakage: training chunks come only from units in `data/eval/split.json["train"]`; the
+  eval questions come only from `["eval"]` units. `data/lora/leak_report.json` records 0
+  shared units and 0 shared questions, and `check_no_leak` raises if that ever changes.
+- The kept epoch is the one with the lowest validation loss (epoch 1: 0.614; epoch 2: 0.662;
+  epoch 3: 0.693), never selected on the eval set.
+- Config D appends the rewritten query to the question for hybrid retrieval; the reranker
+  still scores the original question. D0 is the same pipeline with the base model, to tell
+  the effect of the adapter from the effect of rewriting.
+
+## Scope reductions (minimum viable portfolio)
+
+- Answer generation and judging: 80 questions, configs A and C only. B was dropped after
+  partial generation; D answers were not generated because D retrieval equals C.
+- The reranker depth sensitivity study was started and cancelled; it is not reported.
+- Agent: 3 tools, 8 scenarios, evidence-coverage metric only.
+- LoRA: one seed, one run; no hyperparameter search.
+- Cloud deployment is out of scope; only Docker, compose and CI are provided.
+- The first judge call failed because the Mistral chat template rejects a system role; the
+  backend now folds the system prompt into the user turn when the template refuses it.
+
+## Measured run times (M4 Pro 24 GB; several jobs shared the GPU, so upper bounds)
+
+| Step | Time |
+|---|---|
+| Embedding 3 chunkings (329 + 820 + 508 chunks) | about 20 s |
+| Eval question generation (130 chunks, 14B) | 1418 s |
+| Retrieval eval, config C on 249 questions (alone) | 306 s |
+| Chunking sensitivity (A, B, C on 3 chunkings) | about 1560 s |
+| Answer generation, 80 questions, config A / C | about 25 min each, memory-bound |
+| Judge, 80 answers per config (Mistral-7B) | about 20 min each |
+| LoRA teacher data (100 chunks, 7B) | 741 s |
+| LoRA training, 3 epochs (1.5B) | about 130 s |
+| Config D / D0 retrieval eval (rewriting + rerank) | 1052 s / 1118 s |
+| Agent vs RAG, 8 scenarios | about 10 min |

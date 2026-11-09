@@ -1,0 +1,4 @@
+a,b,metric,diff,lo,hi,verdict
+C,A,faithfulness,0.0,0.0,0.0,not significant
+C,A,correctness,0.04375,-0.025,0.1125,not significant
+C,A,gold_cited,0.05,-0.025,0.1375,not significant

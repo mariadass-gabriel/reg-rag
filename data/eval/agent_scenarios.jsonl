@@ -1,0 +1,8 @@
+{"question": "Compare les delais de notification initiale des incidents entre DORA et NIS2.", "gold_units": ["dora:art_19", "nis2:art_23"]}
+{"question": "Quelles obligations de gestion des risques lies aux tiers DORA impose-t-il et quelles mesures de gestion des risques NIS2 exige-t-elle ?", "gold_units": ["dora:art_28", "nis2:art_21"]}
+{"question": "Quelles mesures de supervision et d'execution s'appliquent aux entites essentielles dans NIS2, et quelles amendes sont prevues ?", "gold_units": ["nis2:art_32", "nis2:art_34"]}
+{"question": "Quelles sont les responsabilites de l'organe de direction dans DORA et dans NIS2 ?", "gold_units": ["dora:art_5", "nis2:art_20"]}
+{"question": "Comment DORA et NIS2 traitent-ils le partage d'informations sur les cybermenaces ?", "gold_units": ["dora:art_45", "nis2:art_29"]}
+{"question": "Quels tests de resilience DORA prevoit-il et quelle est la definition d'une entite essentielle dans NIS2 ?", "gold_units": ["dora:art_24", "nis2:art_3"]}
+{"question": "Quelles sont les exigences sur la gestion des prestataires tiers critiques dans DORA et sur la securite de la chaine d'approvisionnement dans NIS2 ?", "gold_units": ["dora:art_31", "nis2:art_21"]}
+{"question": "Quel est le champ d'application de DORA et celui de NIS2 ?", "gold_units": ["dora:art_2", "nis2:art_2"]}

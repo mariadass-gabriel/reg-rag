@@ -1,0 +1,4 @@
+config,threshold,mean,count
+B,False,0.95,20
+C,False,0.95,20
+C,True,1.0,20

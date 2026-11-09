@@ -1,0 +1,10 @@
+{
+ "rag_context_coverage": 0.812,
+ "agent_context_coverage": 0.938,
+ "agent_tool_calls": 3.25,
+ "n": 8,
+ "paired_diff": 0.125,
+ "lo": 0.0,
+ "hi": 0.3125,
+ "verdict": "not significant"
+}
