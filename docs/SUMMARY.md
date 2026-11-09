@@ -21,9 +21,10 @@
 
 - C beats A on both metrics and B on MRR (significant); C vs B on recall@5 is not significant.
 - D is not different from C, nor from the un-adapted rewriter D0 (null result).
-- Answers (80 questions): correctness A 0.812, C 0.856, difference not significant;
-  faithfulness about 1.0 for both (lenient judge). Refusal on out-of-scope: 95% model alone,
-  100% with the score threshold.
+- Answers (80 questions): correctness A 0.812 [0.738, 0.881] to C 0.856 [0.794, 0.912],
+  paired difference +0.044 [-0.025, 0.112], not significant. The judge's faithfulness score
+  (about 1.0) is not reported as a result: judge too lenient, not interpretable.
+  Refusal on out-of-scope: 95% model alone, 100% with the score threshold.
 - Agent vs RAG (8 scenarios): evidence coverage 0.94 vs 0.81, not significant.
 
 ## Scope reductions
@@ -35,7 +36,8 @@ LoRA single run on 178 pairs; no cloud deployment (out of scope, covered by pric
 ## Limits
 
 LLM-generated, not manually validated eval set; small corpus near ceiling at recall@10; small
-quantized models as generator and judge (lenient faithfulness); LoRA overfits quickly with
+quantized models as generator and judge (faithfulness score not interpretable); LoRA
+overfits quickly with
 this little data; agent answers not judged and one inspected answer was wrong; timings are
 upper bounds; compose LLM profile and GitHub Actions not run. See README "Limitations".
 

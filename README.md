@@ -52,15 +52,17 @@ for dense, 0.80 for C).
 Answer quality, 80 questions sampled from the 249 (`results/answers_main.csv`). Generator
 Qwen2.5-7B, judge Mistral-7B, top-5 passages:
 
-| Config | Faithfulness | Correctness | Cites any source | Cites the gold article | Refused |
-|---|---|---|---|---|---|
-| A | 0.997 [0.992, 1.000] | 0.812 [0.738, 0.881] | 0.838 | 0.825 | 3.8% |
-| C | 1.000 [1.000, 1.000] | 0.856 [0.794, 0.912] | 0.938 | 0.875 | 0.0% |
+| Config | Correctness (judge, vs reference) | Cites any source | Cites the gold article | Refused |
+|---|---|---|---|---|
+| A | 0.812 [0.738, 0.881] | 0.838 [0.762, 0.912] | 0.825 [0.738, 0.912] | 3.8% |
+| C | 0.856 [0.794, 0.912] | 0.938 [0.888, 0.988] | 0.875 [0.800, 0.950] | 0.0% |
 
-C vs A: correctness +0.044 [-0.025, 0.112], gold article cited +0.050 [-0.025, 0.138]: **not
-significant** at n = 80. Faithfulness sits at the ceiling for both, which says more about a
-lenient judge than about perfect answers (see Limitations). Config B and D answers were not
-generated (reduced scope: B would sit between A and C; D has no retrieval gain to justify it).
+Correctness goes from 0.81 (A) to 0.86 (C), but the paired difference is +0.044 [-0.025,
+0.112]: **not significant** at n = 80. Same for the gold article being cited, +0.050 [-0.025,
+0.138]. The judge's faithfulness score (about 1.0 for both) is left out of the table: judge
+too lenient, not interpretable (raw values in `results/answers_main.csv`). Config B and D
+answers were not generated (reduced scope: B would sit between A and C; D has no retrieval
+gain to justify it).
 
 Refusal on 20 out-of-scope questions (`results/refusal_out_of_scope.csv`): the model alone
 refuses 95% (19/20); adding a reranker-score threshold (calibrated on in-scope questions
@@ -155,9 +157,9 @@ accordingly.
 - **Small corpus** (155 units, 329 chunks): recall@10 is near the ceiling, which compresses
   differences between configurations. Results may not transfer to a larger corpus.
 - **Judge bias.** Question generator (Qwen2.5-14B), answer generator (Qwen2.5-7B) and judge
-  (Mistral-7B) are three different models, but all are small 4-bit models. Faithfulness
-  scores of about 1.0 indicate a lenient judge (ceiling effect). Judges may also prefer
-  fluent answers, and 8 + 5 faithfulness verdicts could not be parsed and were excluded.
+  (Mistral-7B) are three different models, but all are small 4-bit models. The
+  faithfulness score (about 1.0) shows a lenient judge and is not interpretable. Judges may
+  also prefer fluent answers, and 8 + 5 faithfulness verdicts could not be parsed.
   Correctness was judged against a reference produced by another LLM, not a human.
 - **Answer evaluation uses 80 questions** and configs A and C only. B and D were not
   generated, to keep run time small.
