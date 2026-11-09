@@ -1,5 +1,10 @@
 # reg-rag: an evaluated RAG for DORA, NIS2 and the ANSSI approval guide
 
+This project answers regulatory compliance questions on DORA, NIS2 and the ANSSI approval guide
+with a RAG that compares dense, hybrid and reranked retrieval using bootstrap confidence
+intervals; on 249 LLM-generated questions (not reviewed by hand), hybrid + reranker (C) beats
+dense alone (A) on recall@5 (0.988 vs 0.916) and MRR (0.917 vs 0.779).
+
 **Problem.** Compliance teams in banks and cybersecurity need cited answers from long French
 regulatory texts, and a way to know whether the system can be trusted.
 **Approach.** A French RAG over DORA, NIS2 and the ANSSI homologation guide: dense, hybrid
