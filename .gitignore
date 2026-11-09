@@ -9,3 +9,4 @@ models/
 *.egg-info/
 .DS_Store
 data/lora/*.safetensors
+data/raw/anssi_homologation_2025.pdf

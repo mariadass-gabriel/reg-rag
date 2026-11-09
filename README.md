@@ -121,6 +121,9 @@ docker run --rm -p 8000:8000 -e REGRAG_LLM_BACKEND=openai \
 service was not run or validated. Environment variables are listed in `.env.example`; no
 secret is stored in the repository.
 
+Sources are not redistributed for the ANSSI PDF: it is fetched by `make ingest` (the EU texts
+are fetched the same way and also kept under `data/raw`).
+
 `notebooks/results.ipynb` displays the A/B/C/D retrieval table with intervals and a recall@5 /
 MRR chart from the saved result files (no computation, executed outputs included).
 
