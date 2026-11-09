@@ -45,7 +45,8 @@ def check_text(path: Path) -> list[str]:
     for number, line in enumerate(path.read_text(encoding="utf8").split("\n"), start=1):
         if not line.isascii():
             problems.append(f"{path}:{number}: non-ascii")
-        exempt = line.lstrip().startswith("|") or "http" in line
+        base64_blob = path.suffix == ".ipynb" and "image/png" in line
+        exempt = line.lstrip().startswith("|") or "http" in line or base64_blob
         if len(line) > MAX_LEN and not exempt:
             problems.append(f"{path}:{number}: line longer than {MAX_LEN}")
     return problems
