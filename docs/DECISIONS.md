@@ -92,11 +92,14 @@ budget only alerts, it does not stop spending.
 
 ## LangGraph agent (2026-12-16)
 
+- Outcome: coverage equivalent to the hand-written agent (0.938), no improvement. Citations
+  0.375 against 0.188, not significant on 8 scenarios. About 45% more tokens and 34 s against
+  23 s per question (`results/versions/`).
 - The hand-written loop is kept and stays the default; `REGRAG_AGENT` selects.
 - Planning keeps the JSON action protocol instead of native tool calling, so any
   OpenAI-compatible server works, including ones without tool-call support.
 - The final answer is written by a separate synthesis call, so that it can be streamed token
-  by token. It costs one more LLM call per question (about +5 s locally).
+  by token. It costs one more LLM call per question.
 - First comparison run used 400 tokens for synthesis and cut several answers mid-sentence. The
   limit was raised to 1000 with a "under 200 words" instruction and the run repeated. Coverage
   was 0.938 in both runs; gold units cited went from 0.125 to 0.062. No further prompt tuning
@@ -140,8 +143,8 @@ depends on the home connection used for the measurement.
 - Cloud Run: private service, 0 to 1 instance, 8 vCPU, 8 GiB (peak measured 4.2 GiB),
   concurrency 2. Authentication of the pipeline follows price-api (service account JSON key);
   Workload Identity Federation would avoid a long-lived key and is not set up.
-- The deploy job only runs if the repository variable `DEPLOY_ENABLED` is `true`. Nothing has
-  been deployed.
+- The serving API is ready for deployment; no deployment has been run or verified. The deploy
+  job only runs if the repository variable `DEPLOY_ENABLED` is `true`.
 
 ## Reranking speed (2026-12-16)
 
@@ -153,7 +156,8 @@ depends on the home connection used for the measurement.
 
 ## Observability (2026-12-16)
 
-- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook.
+- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook. Tested
+  with an in-memory exporter, not verified against a real server.
 - One callback path for local metrics and Langfuse. The `openai` backend now goes through
   LangChain so that its calls and token counts are traced.
 - Text is masked unless `REGRAG_TRACE_CONTENT=1`, including error messages (a leak found by a

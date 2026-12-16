@@ -1,7 +1,8 @@
 ## Security notes
 
-Practices present in this repository, each with the file that shows it. Nothing here has been
-checked against a deployed service: nothing is deployed.
+Practices present in this repository, each with the file that shows it. The serving API is
+ready for deployment but nothing runs on Cloud Run: none of this has been checked there.
+Langfuse traces were tested with an in-memory exporter, not against a real server.
 
 ### Secrets
 
@@ -20,7 +21,7 @@ checked against a deployed service: nothing is deployed.
 |---|---|
 | Runtime account: `secretAccessor` on the LLM secret only | `scripts/gcp/setup.sh` |
 | Deploy account: registry writer on one repository, `serviceAccountUser` on the runtime account, and `run.admin` on the project (broader than the rest) | `scripts/gcp/setup.sh` |
-| The service is deployed without unauthenticated access | `scripts/gcp/deploy.sh` |
+| The deploy script requests a service without unauthenticated access | `scripts/gcp/deploy.sh` |
 | Workflow token is read-only | `.github/workflows/ci.yml` |
 | Deployment needs an explicit variable (workflow) or confirmation (scripts) | `.github/workflows/ci.yml`, `scripts/gcp/deploy.sh`, `scripts/gcp/setup.sh` |
 
