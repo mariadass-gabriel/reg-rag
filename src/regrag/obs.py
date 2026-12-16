@@ -71,7 +71,31 @@ def langfuse_handler():
         def on_retriever_error(self, error, **kwargs):
             return super().on_retriever_error(safe_error(error), **kwargs)
 
+        def on_llm_end(self, response, *, run_id, **kwargs):
+            # Langfuse has no price for a self-served model, so send our own estimate.
+            # _runs is private to the SDK: test_langfuse_receives_cost guards upgrades.
+            generation = self._runs.get(run_id)
+            cost = cost_details(response)
+            if generation is not None and cost is not None:
+                generation.update(cost_details=cost)
+            return super().on_llm_end(response, run_id=run_id, **kwargs)
+
     return SafeHandler()
+
+
+def usage_of(response) -> dict:
+    message = getattr(response.generations[0][0], "message", None)
+    return getattr(message, "usage_metadata", None) or {}
+
+
+def cost_details(response) -> dict | None:
+    """Cost of one LLM call, or None when no price is configured."""
+    usage = usage_of(response)
+    tokens_in, tokens_out = usage.get("input_tokens", 0), usage.get("output_tokens", 0)
+    total = cost_of(tokens_in, tokens_out)
+    if not total:
+        return None
+    return {"input": cost_of(tokens_in, 0), "output": cost_of(0, tokens_out), "total": total}
 
 
 def cost_of(input_tokens: int, output_tokens: int) -> float:
@@ -122,8 +146,7 @@ class SpanRecorder(BaseCallbackHandler):
         self._start(run_id, "llm", "llm")
 
     def on_llm_end(self, response, *, run_id, **kwargs) -> None:
-        message = getattr(response.generations[0][0], "message", None)
-        usage = getattr(message, "usage_metadata", None) or {}
+        usage = usage_of(response)
         self._end(
             run_id, input_tokens=usage.get("input_tokens", 0),
             output_tokens=usage.get("output_tokens", 0))

@@ -156,14 +156,21 @@ depends on the home connection used for the measurement.
 
 ## Observability (2026-12-16)
 
-- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook. Tested
-  with an in-memory exporter, not verified against a real server.
+- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook. Checked
+  against Langfuse Cloud (EU) on 2026-12-16.
 - One callback path for local metrics and Langfuse. The `openai` backend now goes through
   LangChain so that its calls and token counts are traced.
 - Text is masked unless `REGRAG_TRACE_CONTENT=1`, including error messages (a leak found by a
   test, see `SECURITY_NOTES.md`). The API local trace file follows the same switch.
 - Metrics are kept in memory, not in a store: with 0 to 1 instance they are only a live view.
 - Cost is an estimate from token counts and prices set by environment (0 for a local model).
+- Fix (2026-12-16), found on the first real traces: cost was in the logs and `/metrics` but not
+  in Langfuse, which has no price for a self-served model. The estimate is now attached to each
+  LLM call when a price is set. This uses a private attribute of the SDK handler, covered by
+  `test_langfuse_receives_cost`. A model price defined in the Langfuse project was the other
+  option, rejected because it lives outside the repository.
+- The Langfuse mask also hides harmless metadata (node names, model provider). Kept as is: a
+  list of allowed fields could let text through after a library upgrade.
 
 ## LoRA (phase 2)
 

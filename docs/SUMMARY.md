@@ -1,8 +1,8 @@
 # Summary (final)
 
 Added on 2026-12-16, after the summary below: LangGraph agent, serving API with streaming
-(containerized, ready for deployment, not verified on Cloud Run) and Langfuse tracing (not
-verified against a real server). See the README.
+(containerized, ready for deployment, not verified on Cloud Run) and Langfuse tracing (tested
+against Langfuse Cloud, EU). See the README.
 
 ## What works
 

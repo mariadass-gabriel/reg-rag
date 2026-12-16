@@ -4,7 +4,10 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from langfuse._client.resource_manager import LangfuseResourceManager
-from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.language_models.fake_chat_models import (
+    FakeListChatModel,
+    FakeMessagesListChatModel)
+from langchain_core.messages import AIMessage
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from regrag import config, obs
@@ -79,6 +82,27 @@ def test_langfuse_redacts_text(retriever, monkeypatch, content, leaked):
             for s in exporter.get_finished_spans()]
     assert any(name == "get_article" for name, *_ in sent)
     assert (MARKER in repr(sent)) is leaked
+
+
+@pytest.mark.parametrize("priced", [False, True])
+def test_langfuse_receives_cost(monkeypatch, priced):
+    exporter = InMemorySpanExporter()
+    monkeypatch.setenv("REGRAG_TRACING", "langfuse")
+    monkeypatch.setenv("REGRAG_PRICE_INPUT_PER_M", "2" if priced else "0")
+    monkeypatch.setenv("REGRAG_PRICE_OUTPUT_PER_M", "10" if priced else "0")
+    langfuse = obs.langfuse_client(
+        public_key="pk-test", secret_key="sk-test", host="http://localhost:9",
+        span_exporter=exporter)
+    usage = {"input_tokens": 1000, "output_tokens": 500, "total_tokens": 1500}
+    model = FakeMessagesListChatModel(responses=[AIMessage("ok", usage_metadata=usage)])
+    model.invoke("question", config={"callbacks": [obs.langfuse_handler()]})
+    langfuse.flush()
+    sent = [s.attributes.get("langfuse.observation.cost_details")
+            for s in exporter.get_finished_spans()]
+    if priced:
+        assert json.loads(sent[0]) == {"input": 0.002, "output": 0.005, "total": 0.007}
+    else:
+        assert sent == [None]
 
 
 def test_compare_versions():

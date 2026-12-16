@@ -2,7 +2,10 @@
 
 Practices present in this repository, each with the file that shows it. The serving API is
 ready for deployment but nothing runs on Cloud Run: none of this has been checked there.
-Langfuse traces were tested with an in-memory exporter, not against a real server.
+Langfuse traces were tested against Langfuse Cloud (EU region, 2026-12-16): 3 agent requests
+with content tracing off, then 3 more after a cost fix. Neither set contained 20 or more
+consecutive characters of the questions, answers or corpus, nor the secret key. Error traces were
+tested with an in-memory exporter only.
 
 ### Secrets
 
