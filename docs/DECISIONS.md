@@ -116,6 +116,33 @@ budget only alerts, it does not stop spending.
 - The 5-step limit is enforced inside the graph, even if the API request asks for more.
 - Results are in `results/agent_langgraph_*.json`; the published files are unchanged.
 
+## Serving and image (2026-12-16)
+
+Models in the image or downloaded at startup, measured on an M4 Pro with Docker Desktop (arm64,
+4 CPUs, 7 GB), not on Cloud Run:
+
+| Variant | Compressed | On disk | Cold start to `/health` |
+|---|---|---|---|
+| Models in the image (`BAKE_MODELS=1`, default) | 2.49 GB | 7.65 GB | 7 s |
+| Downloaded at startup (`BAKE_MODELS=0`) | 0.46 GB | 2.2 GB | 93 s |
+
+Choice: models in the image. The start is far shorter and does not depend on Hugging Face or on
+network speed. On Cloud Run, downloaded files would also be held in instance memory (3.2 GB
+here). The price is a larger stored image, beyond the Artifact Registry free tier. The 93 s
+depends on the home connection used for the measurement.
+
+- Multi-stage build, non-root user (uid 10001), `${PORT:-8000}`.
+- `/ask/stream` sends retrieval or agent steps, then tokens, then `done`. The hand-written agent
+  cannot stream: its steps and answer arrive at the end.
+- Timeouts: 60 s per LLM call, 240 s checked between streamed events, 300 s on Cloud Run.
+  Non-streamed agent requests rely on the per-call and Cloud Run limits only.
+- `/agent` now defaults to 5 steps (the LangGraph agent never exceeds 5).
+- Cloud Run: private service, 0 to 1 instance, 8 vCPU, 8 GiB (peak measured 4.2 GiB),
+  concurrency 2. Authentication of the pipeline follows price-api (service account JSON key);
+  Workload Identity Federation would avoid a long-lived key and is not set up.
+- The deploy job only runs if the repository variable `DEPLOY_ENABLED` is `true`. Nothing has
+  been deployed.
+
 ## LoRA (phase 2)
 
 - Task: query rewriting (user question to formal regulatory query). Base model
