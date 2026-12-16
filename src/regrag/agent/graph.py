@@ -18,9 +18,11 @@ from regrag.generation.jsonutil import extract_json
 MAX_STEPS = 5
 SYNTHESIS_MAX_TOKENS = 1000
 SYNTHESIS_SYSTEM = """Tu es un agent de conformite (DORA, NIS2, guide d'homologation ANSSI). \
-Reponds en francais a la question a partir des seules observations fournies, en citant les \
-sources, ex: [DORA art. 19]. Reponds en texte, sans JSON. Si les sources ne permettent pas de \
-repondre, dis-le. Reste sous 200 mots."""
+Reponds en francais a la question a partir des seules observations fournies. Cite chaque source \
+exactement au format [REGLEMENT art. N], une source par paire de crochets, par exemple : \
+"L'incident majeur est declare a l'autorite competente [DORA art. 19]. Une alerte precoce est \
+due sous 24 heures [NIS2 art. 23]." Pour le guide ANSSI, ecris [ANSSI p. N]. Reponds en texte, \
+sans JSON. Si les sources ne permettent pas de repondre, dis-le. Reste sous 200 mots."""
 
 
 class AgentState(TypedDict):

@@ -6,13 +6,13 @@
   "context_coverage": 0.938,
   "cited_gold": 0.188,
   "tool_calls": 3.25,
-  "seconds": 23.21
+  "seconds": 23.57
  },
  "langgraph": {
   "context_coverage": 0.938,
-  "cited_gold": 0.062,
+  "cited_gold": 0.375,
   "tool_calls": 3.25,
-  "seconds": 27.922
+  "seconds": 28.446
  },
  "context_coverage_diff": {
   "diff": 0.0,
@@ -21,9 +21,9 @@
   "verdict": "not significant"
  },
  "cited_gold_diff": {
-  "diff": -0.125,
+  "diff": 0.1875,
   "lo": -0.25,
-  "hi": 0.0,
+  "hi": 0.625,
   "verdict": "not significant"
  }
 }

@@ -101,6 +101,18 @@ budget only alerts, it does not stop spending.
   limit was raised to 1000 with a "under 200 words" instruction and the run repeated. Coverage
   was 0.938 in both runs; gold units cited went from 0.125 to 0.062. No further prompt tuning
   was done on the 8 scenarios.
+- Citation format, one change and one rerun, no further tuning on the 8 scenarios. The
+  synthesis prompt now requires `[REGLEMENT art. N]`, one source per bracket, with an example.
+
+  | LangGraph agent on the 8 scenarios | Before | After |
+  |---|---|---|
+  | Evidence coverage | 0.938 | 0.938 |
+  | Gold units cited | 0.062 | 0.375 |
+  | Seconds per question | 28 | 28 |
+
+  Hand-written agent in the same runs: coverage 0.938, cited 0.188. The paired difference on
+  citations is +0.19 [-0.25, 0.63], not significant. The prompt was chosen after seeing these
+  scenarios, so the figure is not an independent estimate.
 - The 5-step limit is enforced inside the graph, even if the API request asks for more.
 - Results are in `results/agent_langgraph_*.json`; the published files are unchanged.
 
