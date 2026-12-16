@@ -32,6 +32,9 @@ LLM_MODEL_NAME = os.environ.get("REGRAG_LLM_MODEL_NAME", "qwen2.5-3b-instruct")
 # Agent implementation: "legacy" (hand-written loop) or "langgraph" (needs an HTTP LLM)
 AGENT_IMPL = os.environ.get("REGRAG_AGENT", "legacy")
 
+LLM_TIMEOUT = float(os.environ.get("REGRAG_LLM_TIMEOUT", "60"))
+REQUEST_TIMEOUT = float(os.environ.get("REGRAG_REQUEST_TIMEOUT", "240"))
+
 DOCS = {
     "dora": {
         "title": "DORA",

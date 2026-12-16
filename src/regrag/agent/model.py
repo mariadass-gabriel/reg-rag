@@ -4,7 +4,9 @@ from langchain_openai import ChatOpenAI
 from regrag import config
 
 
-def make_chat_model(max_tokens: int = 400, timeout: float = 120.0) -> ChatOpenAI:
+def make_chat_model(
+        max_tokens: int = 400,
+        timeout: float = config.LLM_TIMEOUT) -> ChatOpenAI:
     """Build the model from REGRAG_LLM_BASE_URL, _MODEL_NAME and _API_KEY."""
     return ChatOpenAI(
         base_url=config.LLM_BASE_URL,

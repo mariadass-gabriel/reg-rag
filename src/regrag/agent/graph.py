@@ -2,6 +2,7 @@
 import json
 import operator
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Annotated, TypedDict
 
@@ -115,15 +116,38 @@ class GraphAgent:
         self.trace_file = trace_file
         self.graph = build_graph(model, tools, synthesis_model)
 
-    def run(self, question: str, max_steps: int = MAX_STEPS) -> dict:
+    def _start(self, question: str, max_steps: int) -> tuple[dict, dict]:
         limit = min(max_steps, MAX_STEPS)
-        state = self.graph.invoke(
-            {"question": question, "max_steps": limit, "step": 0, "action": None,
-             "scratch": f"Question: {question}\n", "steps": [], "answer": ""},
-            {"recursion_limit": 2 * limit + 5})
+        state = {"question": question, "max_steps": limit, "step": 0, "action": None,
+                 "scratch": f"Question: {question}\n", "steps": [], "answer": ""}
+        return state, {"recursion_limit": 2 * limit + 5}
+
+    def _finish(self, question: str, steps: list[dict], answer: str) -> dict:
         result = {
-            "question": question, "answer": state["answer"], "steps": state["steps"],
-            "n_tool_calls": sum(1 for s in state["steps"] if "args" in s),
+            "question": question, "answer": answer, "steps": steps,
+            "n_tool_calls": sum(1 for s in steps if "args" in s),
             "seen_units": list(self.tools.seen_units), "ts": time.time()}
         write_trace(self.trace_file, result)
         return result
+
+    def run(self, question: str, max_steps: int = MAX_STEPS) -> dict:
+        state = self.graph.invoke(*self._start(question, max_steps))
+        return self._finish(question, state["steps"], state["answer"])
+
+    def stream(self, question: str, max_steps: int = MAX_STEPS) -> Iterator[tuple[str, dict]]:
+        """Yield ("step", entry) and ("token", text) events, then ("done", result)."""
+        state, settings = self._start(question, max_steps)
+        steps, answer = [], ""
+        for mode, payload in self.graph.stream(
+                state, settings, stream_mode=["updates", "messages"]):
+            if mode == "messages":
+                chunk, meta = payload
+                if meta["langgraph_node"] == "synthesize" and chunk.content:
+                    yield "token", {"text": str(chunk.content)}
+                continue
+            for update in payload.values():
+                answer = update.get("answer", answer)
+                for entry in update.get("steps", []):
+                    steps.append(entry)
+                    yield "step", entry
+        yield "done", self._finish(question, steps, answer)

@@ -1,11 +1,18 @@
 """Service layer shared by the API and the command line."""
 import os
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from regrag import config
-from regrag.generation.backends import LLM, make_backend
-from regrag.generation.rag import Answer, answer_question
+from regrag.generation.backends import LLM, make_backend, stream_text
+from regrag.generation.rag import (
+    REFUSAL,
+    SYSTEM,
+    Answer,
+    answer_question,
+    build_prompt,
+    to_answer)
 from regrag.retrieval.embedders import Embedder, SentenceEmbedder
 from regrag.retrieval.index import load_index
 from regrag.retrieval.rerank import CrossEncoderReranker, Reranker
@@ -18,6 +25,30 @@ class RagService:
     llm: LLM
     default_config: str = "C"
     min_score: float | None = None
+
+    def ask_stream(
+            self,
+            question: str,
+            k: int = 5,
+            rag_config: str | None = None) -> Iterator[tuple[str, dict]]:
+        used = rag_config or self.default_config
+        start = time.time()
+        hits = self.retriever.search(question, k=k, config=used)
+        yield "step", {"action": "retrieve", "refs": [h.chunk["ref"] for h in hits]}
+        threshold = self.min_score if used == "C" else None
+        if not hits or (threshold is not None and hits[0].score < threshold):
+            text = REFUSAL
+            yield "token", {"text": text}
+        else:
+            parts = []
+            for part in stream_text(self.llm, SYSTEM, build_prompt(question, hits), 400):
+                parts.append(part)
+                yield "token", {"text": part}
+            text = "".join(parts).strip()
+        answer = to_answer(text, hits)
+        yield "done", {
+            "answer": answer.text, "refused": answer.refused, "citations": answer.cited_refs,
+            "config": used, "latency_s": round(time.time() - start, 3)}
 
     def ask(self, question: str, k: int = 5, rag_config: str | None = None) -> dict:
         used = rag_config or self.default_config

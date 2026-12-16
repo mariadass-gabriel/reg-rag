@@ -1,6 +1,7 @@
 """Bounded tool-using agent loop with JSON tool calls and logged traces."""
 import json
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 from regrag import config
@@ -77,18 +78,32 @@ class ServiceAgent:
     def __init__(self, service) -> None:
         self.service = service
 
-    def run(self, question: str, max_steps: int = 5) -> dict:
+    def _agent(self):
         tools = Tools(self.service.retriever, self.service.default_config)
         if config.AGENT_IMPL == "langgraph":
             from regrag.agent.graph import SYNTHESIS_MAX_TOKENS, GraphAgent
             from regrag.agent.model import make_chat_model
-            agent = GraphAgent(
+            return GraphAgent(
                 make_chat_model(), tools,
                 synthesis_model=make_chat_model(SYNTHESIS_MAX_TOKENS))
-            return agent.run(question, max_steps)
         if config.AGENT_IMPL != "legacy":
             raise ValueError(f"unknown agent: {config.AGENT_IMPL}")
-        return Agent(self.service.llm, tools).run(question, max_steps)
+        return Agent(self.service.llm, tools)
+
+    def run(self, question: str, max_steps: int = 5) -> dict:
+        return self._agent().run(question, max_steps)
+
+    def stream(self, question: str) -> Iterator[tuple[str, dict]]:
+        """The hand-written loop cannot stream: its steps and answer are sent at the end."""
+        agent = self._agent()
+        if isinstance(agent, Agent):
+            result = agent.run(question)
+            for entry in result["steps"]:
+                yield "step", entry
+            yield "token", {"text": result["answer"]}
+            yield "done", result
+        else:
+            yield from agent.stream(question)
 
 
 def make_agent(service) -> ServiceAgent:
