@@ -77,6 +77,6 @@ def build_service(
     if reranker is None and default in ("C", "D"):
         reranker = CrossEncoderReranker(config.RERANK_MODEL)
     index = load_index(config.DEFAULT_CHUNKING)
-    retriever = Retriever(index, embedder, reranker)
+    retriever = Retriever(index, embedder, reranker, rerank_depth=config.RERANK_DEPTH)
     raw = os.environ.get("REGRAG_MIN_SCORE")
     return RagService(retriever, llm or make_backend(), default, float(raw) if raw else None)

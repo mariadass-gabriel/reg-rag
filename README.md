@@ -106,7 +106,7 @@ curl -s -X POST localhost:8000/agent -H "content-type: application/json" \
   -d '{"question": "Compare les obligations de notification de DORA et NIS2", "max_steps": 5}'
 ```
 
-Docker (CPU Linux image, retrieval and reranker baked in; the default backend is the
+Docker (CPU Linux image, embedder and reranker baked in; the default backend is the
 extractive fallback, so no LLM is needed to try it):
 
 ```bash
@@ -174,14 +174,53 @@ python -m mlx_lm.server --model mlx-community/Qwen2.5-7B-Instruct-4bit --port 80
 REGRAG_LLM_BASE_URL=http://localhost:8081/v1 REGRAG_LLM_MODEL_NAME=mlx-community/Qwen2.5-7B-Instruct-4bit make compare-agents
 ```
 
-## Deployment notes
+## Serving
 
-Deployment is out of scope here. The Docker image listens on port 8000, exposes `/health` for
-probes, and takes its LLM endpoint through environment variables, so it can run on any
-container service (for example a managed container platform or Kubernetes) behind an
-OpenAI-compatible LLM endpoint. The image is large (about 7.5 GB with both models) and first
-requests need CPU time for the reranker, so size memory (several GB) and startup probes
-accordingly.
+`GET /health`, `POST /ask` (complete answer), `POST /ask/stream` (server-sent events: `step`,
+`token`, then `done` or `error`), `POST /agent`, `GET /metrics`.
+
+```bash
+curl -sN -X POST localhost:8000/ask/stream -H "content-type: application/json" -d '{"question": "Quel est le delai d alerte precoce NIS2 ?", "mode": "agent"}'
+```
+
+`mode` is `rag` (default) or `agent`. Tokens are streamed with the `openai` backend and the
+LangGraph agent. The hand-written agent sends its steps and answer at the end.
+
+### Faster reranking: a trade-off
+
+`REGRAG_RERANK_DEPTH` sets how many candidates the cross-encoder scores. The default (20) is the
+one behind all published results. Quality on the 249 questions
+(`results/rerank_depth.json`), latency of `/ask` with the extractive backend, median of 10
+questions, Docker on an M4 Pro with 8 CPUs, not on Cloud Run
+(`results/rerank_depth_latency.json`):
+
+| Candidates | recall@5 | MRR | Median latency |
+|---|---|---|---|
+| 20 (default) | 0.988 | 0.917 | 12.3 s |
+| 10 | 0.984 | 0.918 | 6.1 s |
+| 5 | 0.968 | 0.909 | 3.3 s |
+
+No difference from the default is significant at n = 249, but the point estimate of recall@5
+drops by 0.02 at 5 candidates (interval [-0.044, 0.000]).
+
+## Deployment
+
+Prepared, **not launched**: nothing runs on GCP. The image keeps both models inside
+(2.49 GB compressed). It was ready in 7 s **measured locally with Docker, not on Cloud Run**,
+against 93 s when the models are downloaded at startup (`docs/DECISIONS.md`). The peak memory
+measured was 4.2 GiB.
+
+The target is a private Cloud Run service (8 vCPU, 8 GiB, 0 to 1 instance), with the LLM behind
+an OpenAI-compatible API. Steps, once you accept the cost:
+
+1. Fill `scripts/gcp/env.local` from `scripts/gcp/env.example` and source it.
+2. `CONFIRM_SETUP=yes scripts/gcp/setup.sh` creates the budget alerts, registry, accounts and
+   secret.
+3. Set a spending cap on the LLM key at the provider. A GCP budget only sends alerts.
+4. Set the repository secret `GCP_SA_KEY` and the variables read by the `deploy` job in
+   `.github/workflows/ci.yml`, then `DEPLOY_ENABLED=true`. Or push an image and run
+   `IMAGE=... CONFIRM_DEPLOY=yes scripts/gcp/deploy.sh`.
+5. Reach the private service with `gcloud run services proxy <SERVICE> --region <REGION>`.
 
 ## Limitations
 

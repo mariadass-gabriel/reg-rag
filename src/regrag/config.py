@@ -34,6 +34,8 @@ AGENT_IMPL = os.environ.get("REGRAG_AGENT", "legacy")
 
 LLM_TIMEOUT = float(os.environ.get("REGRAG_LLM_TIMEOUT", "60"))
 REQUEST_TIMEOUT = float(os.environ.get("REGRAG_REQUEST_TIMEOUT", "240"))
+# Candidates sent to the reranker; fewer is faster (see results/rerank_depth.json)
+RERANK_DEPTH = int(os.environ.get("REGRAG_RERANK_DEPTH", "20"))
 
 DOCS = {
     "dora": {
