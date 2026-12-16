@@ -29,6 +29,9 @@ LLM_BASE_URL = os.environ.get("REGRAG_LLM_BASE_URL", "http://localhost:8080/v1")
 LLM_API_KEY = os.environ.get("REGRAG_LLM_API_KEY", "")
 LLM_MODEL_NAME = os.environ.get("REGRAG_LLM_MODEL_NAME", "qwen2.5-3b-instruct")
 
+# Agent implementation: "legacy" (hand-written loop) or "langgraph" (needs an HTTP LLM)
+AGENT_IMPL = os.environ.get("REGRAG_AGENT", "legacy")
+
 DOCS = {
     "dora": {
         "title": "DORA",

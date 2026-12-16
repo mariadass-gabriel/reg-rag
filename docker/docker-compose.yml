@@ -11,6 +11,7 @@ services:
       REGRAG_LLM_API_KEY: ${REGRAG_LLM_API_KEY:-}
       REGRAG_LLM_MODEL_NAME: ${REGRAG_LLM_MODEL_NAME:-qwen2.5-3b-instruct}
       REGRAG_CONFIG: ${REGRAG_CONFIG:-C}
+      REGRAG_AGENT: ${REGRAG_AGENT:-legacy}
 
   # Optional local CPU LLM server (OpenAI-compatible). Start with: --profile llm
   llm:

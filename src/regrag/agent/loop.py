@@ -19,6 +19,14 @@ Si les sources ne permettent pas de repondre, dis-le dans la reponse finale."""
 TRACE_FILE = config.ROOT / "logs" / "agent_traces.jsonl"
 
 
+def write_trace(trace_file: Path | None, result: dict) -> None:
+    if trace_file is None:
+        return
+    trace_file.parent.mkdir(parents=True, exist_ok=True)
+    with trace_file.open("a", encoding="utf8") as handle:
+        handle.write(json.dumps(result, ensure_ascii=False) + "\n")
+
+
 class Agent:
     def __init__(self, llm: LLM, tools: Tools, trace_file: Path | None = TRACE_FILE) -> None:
         self.llm = llm
@@ -59,15 +67,8 @@ class Agent:
             "n_tool_calls": sum(1 for s in steps if s.get("action") not in (None, "final",
                                                                           "forced_final")),
             "seen_units": list(self.tools.seen_units), "ts": time.time()}
-        self._log(result)
+        write_trace(self.trace_file, result)
         return result
-
-    def _log(self, result: dict) -> None:
-        if self.trace_file is None:
-            return
-        self.trace_file.parent.mkdir(parents=True, exist_ok=True)
-        with self.trace_file.open("a", encoding="utf8") as handle:
-            handle.write(json.dumps(result, ensure_ascii=False) + "\n")
 
 
 class ServiceAgent:
@@ -78,6 +79,15 @@ class ServiceAgent:
 
     def run(self, question: str, max_steps: int = 5) -> dict:
         tools = Tools(self.service.retriever, self.service.default_config)
+        if config.AGENT_IMPL == "langgraph":
+            from regrag.agent.graph import SYNTHESIS_MAX_TOKENS, GraphAgent
+            from regrag.agent.model import make_chat_model
+            agent = GraphAgent(
+                make_chat_model(), tools,
+                synthesis_model=make_chat_model(SYNTHESIS_MAX_TOKENS))
+            return agent.run(question, max_steps)
+        if config.AGENT_IMPL != "legacy":
+            raise ValueError(f"unknown agent: {config.AGENT_IMPL}")
         return Agent(self.service.llm, tools).run(question, max_steps)
 
 

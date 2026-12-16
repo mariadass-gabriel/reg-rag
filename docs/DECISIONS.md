@@ -90,6 +90,20 @@ launched: it needs the owner's explicit agreement. Conditions set for it: a GCP 
 alerts, at most 1 instance, no minimum instance, and a spending cap on the LLM key. A GCP
 budget only alerts, it does not stop spending.
 
+## LangGraph agent (2026-12-16)
+
+- The hand-written loop is kept and stays the default; `REGRAG_AGENT` selects.
+- Planning keeps the JSON action protocol instead of native tool calling, so any
+  OpenAI-compatible server works, including ones without tool-call support.
+- The final answer is written by a separate synthesis call, so that it can be streamed token
+  by token. It costs one more LLM call per question (about +5 s locally).
+- First comparison run used 400 tokens for synthesis and cut several answers mid-sentence. The
+  limit was raised to 1000 with a "under 200 words" instruction and the run repeated. Coverage
+  was 0.938 in both runs; gold units cited went from 0.125 to 0.062. No further prompt tuning
+  was done on the 8 scenarios.
+- The 5-step limit is enforced inside the graph, even if the API request asks for more.
+- Results are in `results/agent_langgraph_*.json`; the published files are unchanged.
+
 ## LoRA (phase 2)
 
 - Task: query rewriting (user question to formal regulatory query). Base model

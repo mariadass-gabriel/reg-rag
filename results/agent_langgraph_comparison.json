@@ -1,0 +1,375 @@
+[
+ {
+  "question": "Compare les delais de notification initiale des incidents entre DORA et NIS2.",
+  "gold_units": [
+   "dora:art_19",
+   "nis2:art_23"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 4,
+   "seconds": 28.23,
+   "seen_units": [
+    "dora:art_20",
+    "dora:art_19",
+    "nis2:art_23"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "compare_texts",
+    "final"
+   ],
+   "answer": "Les délais de notification initiale des incidents sont différents entre DORA et NIS2. DORA ne spécifie pas de délai précis pour la notification initiale, laissant la possibilité à l'entité financière de déterminer les délais en fonction de sa taille, de son profil de risque et de la nature de ses services. En revanche, NIS2 impose un délai de 24 heures pour une alerte précoce et 72 heures pour une notification d'incident, sans préciser de délai pour la notification initiale. Les deux réglementations exigent des rapports intermédiaires et finaux, mais les délais pour ces rapports peuvent varier en fonction des circonstances. [DORA art. 19, DORA art. 20, NIS2 art. 23]"
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 4,
+   "seconds": 32.08,
+   "seen_units": [
+    "dora:art_20",
+    "dora:art_19",
+    "nis2:art_23"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "compare_texts",
+    "final",
+    "synthesize"
+   ],
+   "answer": "Les délais de notification initiale des incidents sont différents entre DORA et NIS2. Selon DORA, les entités financières doivent soumettre une notification initiale dans les délais à fixer conformément à l'article 20, premier alinéa, point a) ii). Cependant, ces délais ne sont pas spécifiés dans DORA. \n\nQuant à NIS2, il est clairement stipulé que les entités concernées doivent soumettre une notification d'incident sans retard injustifié et en tout état de cause dans les 72 heures après avoir eu connaissance de l'incident important. \n\nDonc, NIS2 impose un délai précis (72 heures) pour la notification initiale, tandis que DORA ne précise pas de délai spécifique, laissant la possibilité à l'entité financière et à l'autorité compétente de définir ces délais en fonction du profil de risque et de la nature des services. [DORA art. 20, NIS2 art. 23]"
+  }
+ },
+ {
+  "question": "Quelles obligations de gestion des risques lies aux tiers DORA impose-t-il et quelles mesures de gestion des risques NIS2 exige-t-elle ?",
+  "gold_units": [
+   "dora:art_28",
+   "nis2:art_21"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 22.67,
+   "seen_units": [
+    "dora:art_28",
+    "dora:art_1",
+    "nis2:art_21",
+    "nis2:art_32",
+    "nis2:art_20",
+    "nis2:art_33"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final"
+   ],
+   "answer": "Le DORA impose aux entités financières des obligations de gestion des risques liés aux prestataires tiers de services TIC, en les obligeant à rester responsables des obligations découlant du règlement et du droit applicable, et à gérer les risques dans le respect du principe de proportionnalité, en tenant compte de la nature, de l’ampleur, de la complexité et de l’importance des relations de dépendance en matière de TIC. Il exige également l’adoption d’une stratégie en matière de risques liés aux prestataires tiers de services TIC, la réexamen régulière, et la tenue d’un registre d’informations en rapport avec les accords contractuels. En revanche, le NIS2 exige des entités essentielles et importantes des mesures de gestion des risques en matière de cybersécurité, fondées sur une approche «tous risques» qui garantit un niveau de sécurité adapté au risque existant. Ces mesures incluent des politiques relatives à l’analyse des risques et à la sécurité des systèmes d’information, et des audits de sécurité réguliers et ciblés. Les deux réglementations visent à assurer la sécurité et la résilience des systèmes d’information, mais leurs approches et leurs exigences sont distinctes."
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 28.81,
+   "seen_units": [
+    "dora:art_28",
+    "dora:art_1",
+    "nis2:art_21",
+    "nis2:art_32",
+    "nis2:art_20",
+    "nis2:art_33"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final",
+    "synthesize"
+   ],
+   "answer": "DORA et NIS2 imposent des obligations de gestion des risques liés aux prestataires tiers, mais les détails et les aspects couverts varient. DORA [art. 28] impose aux entités financières de gérer les risques liés aux prestataires tiers de services TIC comme partie intégrante de leur gestion du risque TIC. Les entités financières doivent adopter une stratégie de gestion des risques, mettre à jour un registre des accords contractuels, et examiner régulièrement les risques liés aux prestataires. DORA [art. 1] définit également des exigences relatives à la sécurité des réseaux et systèmes d’information, y compris la gestion des risques liés aux TIC.\n\nNIS2 [art. 21] exige des entités essentielles et importantes de prendre des mesures de gestion des risques en matière de cybersécurité proportionnées au risque existant. Ces mesures incluent l'analyse des risques, la sécurité des systèmes d'information, et la coopération avec les autorités compétentes. NIS2 [art. 32] et [art. 33] prévoient des mesures de supervision et d'exécution, notamment des audits de sécurité, des contrôles, et des demandes d'informations, pour assurer la conformité. Les entités doivent également fournir des informations précises et à jour sur leurs mesures de gestion des risques."
+  }
+ },
+ {
+  "question": "Quelles mesures de supervision et d'execution s'appliquent aux entites essentielles dans NIS2, et quelles amendes sont prevues ?",
+  "gold_units": [
+   "nis2:art_32",
+   "nis2:art_34"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 2,
+   "seconds": 23.13,
+   "seen_units": [
+    "nis2:art_32",
+    "nis2:art_33",
+    "nis2:art_34"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "final"
+   ],
+   "answer": "Les entités essentielles et importantes sont soumises à des mesures de supervision et d'exécution par les autorités compétentes des États membres, telles que des inspections, des contrôles, des audits, des scans de sécurité et des demandes d'informations. En cas de non-respect des obligations de la NIS2, des amendes administratives peuvent être imposées. Pour les entités essentielles, les amendes peuvent atteindre au moins 10 000 000 EUR ou 2% du chiffre d'affaires annuel mondial total, le montant le plus élevé étant retenu. Pour les entités importantes, les amendes sont également effectives, proportionnées et dissuasives. Les États membres peuvent également imposer des amendes administratives en vertu de l'article 34, paragraphe 4, points f) et g) pour ordonner la mise en œuvre des recommandations d'audit et la publication des aspects des violations. Les mesures de supervision et d'exécution s'appliquent mutatis mutandis aux entités importantes. Les autorités compétentes coopèrent avec les autorités pertinentes de l'État membre concerné et informent le forum de supervision établi en vertu du règlement (UE) 2022/2554. [NIS2 art. 32, 33, 34]"
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 2,
+   "seconds": 28.03,
+   "seen_units": [
+    "nis2:art_32",
+    "nis2:art_33",
+    "nis2:art_34"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "final",
+    "synthesize"
+   ],
+   "answer": "Les entités essentielles et importantes sont soumises à des mesures de supervision et d'exécution par les États membres, telles que des inspections, des contrôles, des audits, des scans de sécurité et des demandes d'informations. Ces mesures visent à assurer le respect des obligations de cybersécurité. En cas de non-respect, les États membres peuvent imposer des amendes administratives. Pour les entités essentielles, l'amende maximale est de 10 000 000 EUR ou 2% du chiffre d'affaires annuel mondial, selon le montant le plus élevé. Pour les entités importantes, les amendes sont également effectives, proportionnées et dissuasives. Les États membres peuvent également ordonner des mesures complémentaires comme la publication des violations et l'imposition d'amendes administratives. Les autorités compétentes coopèrent entre elles et avec le forum de supervision établi en vertu du règlement (UE) 2022/2554. Ces mesures sont conformes aux articles 32, 33 et 34 de la NIS2."
+  }
+ },
+ {
+  "question": "Quelles sont les responsabilites de l'organe de direction dans DORA et dans NIS2 ?",
+  "gold_units": [
+   "dora:art_5",
+   "nis2:art_20"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 1.0,
+   "tool_calls": 5,
+   "seconds": 17.86,
+   "seen_units": [
+    "dora:art_5",
+    "dora:art_1",
+    "nis2:art_32",
+    "nis2:art_20"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "forced_final"
+   ],
+   "answer": "{\"action\": \"final\", \"answer\": \"Dans DORA, l'organe de direction de l'entité financière est responsable de la gestion du risque lié aux TIC, de la définition de stratégies pour garantir la disponibilité, l'authenticité, l'intégrité et la confidentialité des données, de la définition des rôles et responsabilités pour les fonctions liées aux TIC, et de l'approbation et de l'examen périodique de la stratégie de résilience opérationnelle numérique. [DORA art. 5]\n\nDans NIS2, l'organe de direction des entités essentielles est responsable de la supervision des mesures de gestion des risques en matière de cybersécurité prises par ces entités, et de la conformité à l'article 21. Les membres des organes de direction doivent également suivre une formation régulière en cybersécurité. [NIS2 art. 20]\"}"
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.5,
+   "tool_calls": 5,
+   "seconds": 18.35,
+   "seen_units": [
+    "dora:art_5",
+    "dora:art_1",
+    "nis2:art_32",
+    "nis2:art_20"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "synthesize"
+   ],
+   "answer": "Dans le DORA, l'organe de direction est responsable de la définition, de l'approbation, de la supervision et de l'exécution du cadre de gestion du risque lié aux TIC, y compris la responsabilité ultime de la gestion du risque, la mise en place de stratégies pour garantir la disponibilité, l'authenticité, l'intégrité et la confidentialité des données, la définition des rôles et responsabilités, et l'approbation de la stratégie de résilience opérationnelle numérique [DORA art. 5]. \n\nDans le NIS2, bien que les dispositions spécifiques ne mentionnent pas explicitement les responsabilités de l'organe de direction, l'article 20 stipule que les États membres veillent à ce que les organes de direction des entités essentielles approuvent et supervisent les mesures de gestion des risques en matière de cybersécurité, et peuvent être tenus responsables de leur violation. Cela implique indirectement une certaine responsabilité de l'organe de direction en matière de cybersécurité."
+  }
+ },
+ {
+  "question": "Comment DORA et NIS2 traitent-ils le partage d'informations sur les cybermenaces ?",
+  "gold_units": [
+   "dora:art_45",
+   "nis2:art_29"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 15.68,
+   "seen_units": [
+    "dora:art_45",
+    "dora:art_1",
+    "nis2:art_29"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final"
+   ],
+   "answer": "DORA et NIS2 traitent le partage d'informations sur les cybermenaces en encourageant l'échange d'informations entre entités financières et entités relevant du champ d'application de la directive. Selon DORA art. 45, les entités financières peuvent partager des informations et des renseignements sur les cybermenaces pour améliorer leur résilience opérationnelle numérique. Selon NIS2 art. 29, les entités peuvent partager des informations pertinentes en matière de cybersécurité, y compris des informations relatives aux cybermenaces, pour prévenir, détecter et atténuer les incidents. Les États membres sont tenus de faciliter la mise en place de ces accords de partage d'informations. Les dispositifs de partage d'informations doivent protéger la nature potentiellement sensible des informations partagées et respecter les règles de conduite en conformité avec la protection des données à caractère personnel. [DORA art. 45, NIS2 art. 29]"
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 20.86,
+   "seen_units": [
+    "dora:art_45",
+    "dora:art_1",
+    "nis2:art_29"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final",
+    "synthesize"
+   ],
+   "answer": "DORA et NIS2 traitent le partage d'informations sur les cybermenaces en encourageant la collaboration entre entités financières et autres entités concernées. DORA [art. 45] stipule que les entités financières peuvent partager des informations et renseignements sur les cybermenaces au sein de communautés de confiance, avec des dispositifs de partage protégeant la confidentialité et respectant la réglementation sur les données personnelles. NIS2 [art. 29] prévoit que les entités relevant du champ d'application de la directive peuvent partager des informations pertinentes en matière de cybersécurité, y compris des informations sur les cybermenaces, incidents évités et vulnérabilités, avec des accords de partage d'informations facilités par les États membres. Ces accords peuvent inclure des plateformes TIC spécialisées et des outils d'automatisation, et peuvent impliquer des autorités publiques. Les entités essentielles et importantes doivent notifier les autorités compétentes de leur participation ou retrait de ces accords. [DORA art. 45, NIS2 art. 29]"
+  }
+ },
+ {
+  "question": "Quels tests de resilience DORA prevoit-il et quelle est la definition d'une entite essentielle dans NIS2 ?",
+  "gold_units": [
+   "dora:art_24",
+   "nis2:art_3"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 2,
+   "seconds": 20.84,
+   "seen_units": [
+    "dora:art_25",
+    "dora:art_24",
+    "dora:art_13",
+    "nis2:art_3",
+    "nis2:art_6",
+    "nis2:art_2"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "invalid_json",
+    "final"
+   ],
+   "answer": "DORA prévoit des tests de résilience opérationnelle numérique, tels que des évaluations et des analyses de vulnérabilité, des analyses de sources ouvertes, des évaluations de la sécurité des réseaux, des analyses des écarts, des examens de la sécurité physique, des questionnaires et des solutions logicielles de balayage, des examens du code source, des tests fondés sur des scénarios, des tests de compatibilité, des tests de performance, des tests de bout en bout et des tests de pénétration (DORA art. 25). NIS2 définit une entité essentielle comme étant une entité d’un type visé à l’annexe I qui dépassent les plafonds applicables aux moyennes entreprises, un prestataire de services de confiance qualifié, un fournisseur de réseaux publics de communications électroniques, un fournisseur de services DNS, une entité de l’administration publique, une entité critique, ou une entité identifiée comme opérateur de services essentiels (NIS2 art. 3)."
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 2,
+   "seconds": 24.92,
+   "seen_units": [
+    "dora:art_25",
+    "dora:art_24",
+    "dora:art_13",
+    "nis2:art_3",
+    "nis2:art_6",
+    "nis2:art_2"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "invalid_json",
+    "final",
+    "synthesize"
+   ],
+   "answer": "DORA prévoit des tests de résilience opérationnelle numérique, notamment des évaluations de vulnérabilité, des analyses de sécurité, des tests de performance et des tests de pénétration (DORA art. 25). Ces tests sont conçus pour évaluer l'état de préparation face aux incidents liés aux TIC, recenser les faiblesses et mettre en œuvre des mesures correctives (DORA art. 24).\n\nUne entité essentielle est définie dans NIS2 comme une entité d'un type visé à l'annexe I ou II qui dépassent les plafonds applicables aux moyennes entreprises, ou qui fournissent des services essentiels au maintien d'activités sociétales ou économiques critiques, ou dont une perturbation pourrait avoir un impact important sur la sécurité publique, la sûreté publique ou la santé publique (NIS2 art. 3)."
+  }
+ },
+ {
+  "question": "Quelles sont les exigences sur la gestion des prestataires tiers critiques dans DORA et sur la securite de la chaine d'approvisionnement dans NIS2 ?",
+  "gold_units": [
+   "dora:art_31",
+   "nis2:art_21"
+  ],
+  "legacy": {
+   "context_coverage": 0.5,
+   "cited_gold": 0.5,
+   "tool_calls": 4,
+   "seconds": 30.03,
+   "seen_units": [
+    "dora:art_33",
+    "dora:art_42",
+    "nis2:art_21"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "compare_texts",
+    "final"
+   ],
+   "answer": "DORA impose des exigences strictes sur la gestion des prestataires tiers critiques. Le superviseur principal doit évaluer si ces prestataires ont mis en place des règles, des procédures, des mécanismes et des dispositifs complets, solides et efficaces pour gérer le risque lié aux TIC qu'ils peuvent faire peser sur les entités financières. Cette évaluation porte essentiellement sur les services TIC fournis par le prestataire qui soutiennent les fonctions critiques ou importantes des entités financières. Les autorités compétentes peuvent également exiger des entités financières de suspendre temporairement l'utilisation ou le déploiement d'un service fourni par un prestataire tiers critique de services TIC si elles ne prennent pas suffisamment en compte des risques spécifiques. En revanche, NIS2 ne mentionne pas explicitement la gestion des prestataires tiers critiques, mais il suggère des mesures de cybersécurité pour l'acquisition, le développement et la maintenance des réseaux et systèmes d'information, y compris l'évaluation des vulnérabilités et la qualité des produits et pratiques de cybersécurité des fournisseurs et prestataires de services. [DORA art. 33, 42] [NIS2 art. 21]"
+  },
+  "langgraph": {
+   "context_coverage": 0.5,
+   "cited_gold": 0.0,
+   "tool_calls": 4,
+   "seconds": 36.71,
+   "seen_units": [
+    "dora:art_33",
+    "dora:art_42",
+    "nis2:art_21"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "compare_texts",
+    "final",
+    "synthesize"
+   ],
+   "answer": "Les exigences sur la gestion des prestataires tiers critiques sont clairement définies dans la Directive sur la résolution des entités financières (DORA) :\n\n1. Le superviseur principal doit évaluer si les prestataires tiers critiques ont mis en place des règles, procédures, mécanismes et dispositifs complets, solides et efficaces pour gérer le risque lié aux technologies de l'information (DORA art. 33, par. 2).\n2. Cette évaluation concerne principalement les services TIC qui soutiennent les fonctions critiques ou importantes des entités financières (DORA art. 33, par. 2).\n3. Les autorités compétentes peuvent exiger la suspension temporaire de l'utilisation ou du déploiement d'un service fourni par un prestataire tiers critique en cas de non-respect des exigences (DORA art. 42, par. 6).\n\nEn ce qui concerne la sécurité de la chaîne d'approvisionnement, la Directive sur la cybersécurité des services d'infrastructure d'importance vitale (NIS2) ne contient pas de dispositions spécifiques. Cependant, elle souligne l'importance de prendre en compte les vulnérabilités propres à chaque fournisseur et la qualité globale des produits et pratiques de cybersécurité lors de l'examen des mesures de gestion des risques (NIS2 art. 21, par. 3)."
+  }
+ },
+ {
+  "question": "Quel est le champ d'application de DORA et celui de NIS2 ?",
+  "gold_units": [
+   "dora:art_2",
+   "nis2:art_2"
+  ],
+  "legacy": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 27.24,
+   "seen_units": [
+    "dora:art_2",
+    "dora:art_58",
+    "nis2:art_2",
+    "nis2:art_26"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final"
+   ],
+   "answer": "Le champ d'application de DORA (Règlement (UE) 2019/889) concerne essentiellement les entités financières et de gestion d'actifs, comme les établissements de crédit, les établissements de paiement, les entreprises d'investissement, les intermédiaires d'assurance, les institutions de retraite professionnelle, etc. (DORA art. 2). En revanche, le champ d'application de NIS2 (Règlement (UE) 2022/2555) concerne les entités publiques ou privées fournissant des services de communication électronique, de réseaux de communications électroniques publics, de services de confiance, etc., qui sont essentiels au maintien des activités sociétales ou économiques critiques (NIS2 art. 2)."
+  },
+  "langgraph": {
+   "context_coverage": 1.0,
+   "cited_gold": 0.0,
+   "tool_calls": 3,
+   "seconds": 33.62,
+   "seen_units": [
+    "dora:art_2",
+    "dora:art_58",
+    "nis2:art_2",
+    "nis2:art_26"
+   ],
+   "steps": [
+    "search_regulation",
+    "search_regulation",
+    "compare_texts",
+    "final",
+    "synthesize"
+   ],
+   "answer": "Le champ d'application de DORA (Règlement (UE) 2019/889) est limité aux entités financières et de gestion d'actifs, telles que les établissements de crédit, les établissements de paiement, les entreprises d'investissement, etc. (DORA art. 2). Les entités peuvent être exclues par les États membres, notamment les institutions de retraite professionnelle avec moins de 15 affiliés, certaines intermédiaires d'assurance, et les offices des chèques postaux (DORA art. 2, 4).\n\nLe champ d'application de NIS2 (Règlement (UE) 2022/2555) est plus large, couvrant les entités publiques ou privées fournissant des services de communication électronique, de confiance, ou essentiels au maintien des activités sociétales ou économiques critiques. Il s'applique également aux entités fournissant des services qui pourraient avoir un impact important sur la sécurité publique, la sûreté publique ou la santé publique (NIS2 art. 2). Les entités peuvent être exemptées pour des raisons de sécurité nationale ou publique, et certaines entités peuvent être exclues par les États membres (NIS2 art. 2, 8, 10)."
+  }
+ }
+]

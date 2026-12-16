@@ -145,6 +145,34 @@ flowchart LR
     R --> T[agent tools: search, get_article, compare]
 ```
 
+## Agent: hand-written or LangGraph
+
+`REGRAG_AGENT=legacy` (default) runs the hand-written loop. `REGRAG_AGENT=langgraph` runs the
+same three tools and planning prompt as a LangGraph graph (plan, tool, synthesis; at most 5
+steps). The LangGraph agent talks to any OpenAI-compatible server set by
+`REGRAG_LLM_BASE_URL`, `REGRAG_LLM_MODEL_NAME` and `REGRAG_LLM_API_KEY`.
+
+Both were run on the 8 scenarios with the same retriever and the same local server
+(`mlx_lm.server`, Qwen2.5-7B-Instruct-4bit):
+
+| Agent | Evidence coverage | Gold units cited | Tool calls | Seconds per question |
+|---|---|---|---|---|
+| hand-written | 0.938 | 0.188 | 3.25 | 23 |
+| LangGraph | 0.938 | 0.062 | 3.25 | 28 |
+
+Coverage is identical (same retrieved units on 8 of 8 scenarios). The LangGraph answers cite
+gold units less often; the difference is not significant (n=8) but it is real in these runs. The
+citation metric only counts the exact form `[DORA art. 19]`, so both values understate the
+citations actually written. Answers from both agents contain factual errors.
+
+```bash
+python -m mlx_lm.server --model mlx-community/Qwen2.5-7B-Instruct-4bit --port 8081
+```
+
+```bash
+REGRAG_LLM_BASE_URL=http://localhost:8081/v1 REGRAG_LLM_MODEL_NAME=mlx-community/Qwen2.5-7B-Instruct-4bit make compare-agents
+```
+
 ## Deployment notes
 
 Deployment is out of scope here. The Docker image listens on port 8000, exposes `/health` for
