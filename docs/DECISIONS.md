@@ -84,8 +84,11 @@ including a llama.cpp server) or `extractive` (no LLM, default in the container)
 
 ## Deployment scope
 
-Cloud deployment is deliberately out of scope (the price-api project already covers it). The
-repository provides a Dockerfile (CPU Linux), a compose file and CI only.
+Changed on 2026-12-16. Cloud deployment was first left out of scope (price-api already covers
+it); it is now in scope for the serving step, on Cloud Run. The deployment is prepared but not
+launched: it needs the owner's explicit agreement. Conditions set for it: a GCP budget with
+alerts, at most 1 instance, no minimum instance, and a spending cap on the LLM key. A GCP
+budget only alerts, it does not stop spending.
 
 ## LoRA (phase 2)
 
@@ -112,7 +115,7 @@ repository provides a Dockerfile (CPU Linux), a compose file and CI only.
   tried after finding a partly wrong answer on notification deadlines; it lowered coverage
   (0.812) and worsened that answer, so it was reverted (`results/agent_vs_rag_prompt_attempt.json`).
 - LoRA: one seed, one run; no hyperparameter search.
-- Cloud deployment is out of scope; only Docker, compose and CI are provided.
+- The first version shipped Docker, compose and CI only (see Deployment scope).
 - The first judge call failed because the Mistral chat template rejects a system role; the
   backend now folds the system prompt into the user turn when the template refuses it.
 
