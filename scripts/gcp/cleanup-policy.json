@@ -1,0 +1,4 @@
+[
+  {"name": "keep-three", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 3}},
+  {"name": "delete-rest", "action": {"type": "Delete"}, "condition": {"tagState": "any"}}
+]

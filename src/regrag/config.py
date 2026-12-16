@@ -29,6 +29,14 @@ LLM_BASE_URL = os.environ.get("REGRAG_LLM_BASE_URL", "http://localhost:8080/v1")
 LLM_API_KEY = os.environ.get("REGRAG_LLM_API_KEY", "")
 LLM_MODEL_NAME = os.environ.get("REGRAG_LLM_MODEL_NAME", "qwen2.5-3b-instruct")
 
+# Agent implementation: "legacy" (hand-written loop) or "langgraph" (needs an HTTP LLM)
+AGENT_IMPL = os.environ.get("REGRAG_AGENT", "legacy")
+
+LLM_TIMEOUT = float(os.environ.get("REGRAG_LLM_TIMEOUT", "60"))
+REQUEST_TIMEOUT = float(os.environ.get("REGRAG_REQUEST_TIMEOUT", "240"))
+# Candidates sent to the reranker; fewer is faster (see results/rerank_depth.json)
+RERANK_DEPTH = int(os.environ.get("REGRAG_RERANK_DEPTH", "20"))
+
 DOCS = {
     "dora": {
         "title": "DORA",

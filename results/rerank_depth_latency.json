@@ -1,0 +1,26 @@
+[
+ {
+  "depth": 20,
+  "cpus": 8,
+  "n": 10,
+  "ready_s": 6.1,
+  "ask_median_s": 12.3,
+  "ask_max_s": 14.8
+ },
+ {
+  "depth": 10,
+  "cpus": 8,
+  "n": 10,
+  "ready_s": 6.0,
+  "ask_median_s": 6.11,
+  "ask_max_s": 6.45
+ },
+ {
+  "depth": 5,
+  "cpus": 8,
+  "n": 10,
+  "ready_s": 6.1,
+  "ask_median_s": 3.34,
+  "ask_max_s": 3.67
+ }
+]

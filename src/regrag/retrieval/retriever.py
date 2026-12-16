@@ -84,6 +84,10 @@ class Retriever:
         pool = order[:self.rerank_depth]
         rerank_scores = self.reranker.score(query, [self.index.chunks[i]["text"] for i in pool])
         ranked = sorted(zip(pool, rerank_scores), key=lambda x: -x[1])[:k]
+        if len(ranked) < k:
+            # shallow rerank depth: complete with the next fused candidates
+            rest = zip(order[len(pool):k], scores[len(pool):k])
+            ranked += list(rest)
         return self._hits([i for i, _ in ranked], [s for _, s in ranked])
 
     def _hits(self, order: list[int], scores: list[float]) -> list[Hit]:

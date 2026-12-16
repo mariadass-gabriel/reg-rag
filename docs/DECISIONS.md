@@ -84,8 +84,86 @@ including a llama.cpp server) or `extractive` (no LLM, default in the container)
 
 ## Deployment scope
 
-Cloud deployment is deliberately out of scope (the price-api project already covers it). The
-repository provides a Dockerfile (CPU Linux), a compose file and CI only.
+Changed on 2026-12-16. Cloud deployment was first left out of scope (price-api already covers
+it); it is now in scope for the serving step, on Cloud Run. The deployment is prepared but not
+launched: it needs the owner's explicit agreement. Conditions set for it: a GCP budget with
+alerts, at most 1 instance, no minimum instance, and a spending cap on the LLM key. A GCP
+budget only alerts, it does not stop spending.
+
+## LangGraph agent (2026-12-16)
+
+- Outcome: coverage equivalent to the hand-written agent (0.938), no improvement. Citations
+  0.375 against 0.188, not significant on 8 scenarios. About 45% more tokens and 34 s against
+  23 s per question (`results/versions/`).
+- The hand-written loop is kept and stays the default; `REGRAG_AGENT` selects.
+- Planning keeps the JSON action protocol instead of native tool calling, so any
+  OpenAI-compatible server works, including ones without tool-call support.
+- The final answer is written by a separate synthesis call, so that it can be streamed token
+  by token. It costs one more LLM call per question.
+- First comparison run used 400 tokens for synthesis and cut several answers mid-sentence. The
+  limit was raised to 1000 with a "under 200 words" instruction and the run repeated. Coverage
+  was 0.938 in both runs; gold units cited went from 0.125 to 0.062. No further prompt tuning
+  was done on the 8 scenarios.
+- Citation format, one change and one rerun, no further tuning on the 8 scenarios. The
+  synthesis prompt now requires `[REGLEMENT art. N]`, one source per bracket, with an example.
+
+  | LangGraph agent on the 8 scenarios | Before | After |
+  |---|---|---|
+  | Evidence coverage | 0.938 | 0.938 |
+  | Gold units cited | 0.062 | 0.375 |
+  | Seconds per question | 28 | 28 |
+
+  Hand-written agent in the same runs: coverage 0.938, cited 0.188. The paired difference on
+  citations is +0.19 [-0.25, 0.63], not significant. The prompt was chosen after seeing these
+  scenarios, so the figure is not an independent estimate.
+- The 5-step limit is enforced inside the graph, even if the API request asks for more.
+- Results are in `results/agent_langgraph_*.json`; the published files are unchanged.
+
+## Serving and image (2026-12-16)
+
+Models in the image or downloaded at startup, measured on an M4 Pro with Docker Desktop (arm64,
+4 CPUs, 7 GB), not on Cloud Run:
+
+| Variant | Compressed | On disk | Cold start to `/health` |
+|---|---|---|---|
+| Models in the image (`BAKE_MODELS=1`, default) | 2.49 GB | 7.65 GB | 7 s |
+| Downloaded at startup (`BAKE_MODELS=0`) | 0.46 GB | 2.2 GB | 93 s |
+
+Choice: models in the image. The start is far shorter and does not depend on Hugging Face or on
+network speed. On Cloud Run, downloaded files would also be held in instance memory (3.2 GB
+here). The price is a larger stored image, beyond the Artifact Registry free tier. The 93 s
+depends on the home connection used for the measurement.
+
+- Multi-stage build, non-root user (uid 10001), `${PORT:-8000}`.
+- `/ask/stream` sends retrieval or agent steps, then tokens, then `done`. The hand-written agent
+  cannot stream: its steps and answer arrive at the end.
+- Timeouts: 60 s per LLM call, 240 s checked between streamed events, 300 s on Cloud Run.
+  Non-streamed agent requests rely on the per-call and Cloud Run limits only.
+- `/agent` now defaults to 5 steps (the LangGraph agent never exceeds 5).
+- Cloud Run: private service, 0 to 1 instance, 8 vCPU, 8 GiB (peak measured 4.2 GiB),
+  concurrency 2. Authentication of the pipeline follows price-api (service account JSON key);
+  Workload Identity Federation would avoid a long-lived key and is not set up.
+- The serving API is ready for deployment; no deployment has been run or verified. The deploy
+  job only runs if the repository variable `DEPLOY_ENABLED` is `true`.
+
+## Reranking speed (2026-12-16)
+
+- Default unchanged (20 candidates). `REGRAG_RERANK_DEPTH` is an option: 10 candidates give
+  recall@5 0.984, MRR 0.918 and half the latency (6.1 s); 5 give 0.968, 0.909 and 3.3 s.
+- A lighter reranker model was not measured: fewer candidates needs no new model, and
+  `REGRAG_RERANK_MODEL` already allows changing it.
+- Below the requested `k`, the list is completed with the next fused candidates.
+
+## Observability (2026-12-16)
+
+- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook. Tested
+  with an in-memory exporter, not verified against a real server.
+- One callback path for local metrics and Langfuse. The `openai` backend now goes through
+  LangChain so that its calls and token counts are traced.
+- Text is masked unless `REGRAG_TRACE_CONTENT=1`, including error messages (a leak found by a
+  test, see `SECURITY_NOTES.md`). The API local trace file follows the same switch.
+- Metrics are kept in memory, not in a store: with 0 to 1 instance they are only a live view.
+- Cost is an estimate from token counts and prices set by environment (0 for a local model).
 
 ## LoRA (phase 2)
 
@@ -112,7 +190,7 @@ repository provides a Dockerfile (CPU Linux), a compose file and CI only.
   tried after finding a partly wrong answer on notification deadlines; it lowered coverage
   (0.812) and worsened that answer, so it was reverted (`results/agent_vs_rag_prompt_attempt.json`).
 - LoRA: one seed, one run; no hyperparameter search.
-- Cloud deployment is out of scope; only Docker, compose and CI are provided.
+- The first version shipped Docker, compose and CI only (see Deployment scope).
 - The first judge call failed because the Mistral chat template rejects a system role; the
   backend now folds the system prompt into the user turn when the template refuses it.
 

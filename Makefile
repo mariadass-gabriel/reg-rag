@@ -2,7 +2,7 @@ PY ?= .venv/bin/python
 export PYTHONPATH := src
 
 .PHONY: setup ingest index questions eval-retrieval eval-answers eval
-.PHONY: train-lora eval-lora eval-agent serve test lint docker
+.PHONY: train-lora eval-lora eval-agent compare-agents serve test lint docker
 
 setup:
 	python3 -m uv venv --python 3.12 .venv
@@ -33,6 +33,9 @@ eval-lora:
 
 eval-agent:
 	$(PY) -m regrag.agent.evaluate
+
+compare-agents:
+	$(PY) -m regrag.agent.compare
 
 serve:
 	$(PY) -m uvicorn regrag.api.app:default_app --factory --host 0.0.0.0 --port 8000

@@ -1,4 +1,6 @@
 """Interchangeable LLM backends selected through environment variables."""
+import json
+from collections.abc import Iterator
 from typing import Protocol
 
 from regrag import config
@@ -34,14 +36,18 @@ class MLXBackend:
 class OpenAIBackend:
     """Any OpenAI-compatible chat endpoint (API provider, llama.cpp server, Ollama)."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 120.0) -> None:
+    def __init__(
+            self,
+            base_url: str,
+            api_key: str,
+            model: str,
+            timeout: float = config.LLM_TIMEOUT) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
 
-    def generate(self, system: str, user: str, max_tokens: int = 400) -> str:
-        import httpx
+    def _request(self, system: str, user: str, max_tokens: int) -> tuple[str, dict, dict]:
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         payload = {
             "model": self.model,
@@ -50,9 +56,27 @@ class OpenAIBackend:
                 {"role": "user", "content": user}],
             "max_tokens": max_tokens,
             "temperature": 0.0}
-        resp = httpx.post(
-            f"{self.base_url}/chat/completions", json=payload, headers=headers,
-            timeout=self.timeout)
+        return f"{self.base_url}/chat/completions", payload, headers
+
+    def stream(self, system: str, user: str, max_tokens: int = 400) -> Iterator[str]:
+        import httpx
+        url, payload, headers = self._request(system, user, max_tokens)
+        with httpx.stream(
+                "POST", url, json=payload | {"stream": True}, headers=headers,
+                timeout=self.timeout) as resp:
+            resp.raise_for_status()
+            for line in resp.iter_lines():
+                if not line.startswith("data: ") or line == "data: [DONE]":
+                    continue
+                choices = json.loads(line[6:]).get("choices") or [{}]
+                part = choices[0].get("delta", {}).get("content")
+                if part:
+                    yield part
+
+    def generate(self, system: str, user: str, max_tokens: int = 400) -> str:
+        import httpx
+        url, payload, headers = self._request(system, user, max_tokens)
+        resp = httpx.post(url, json=payload, headers=headers, timeout=self.timeout)
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"].strip()
 
@@ -69,12 +93,21 @@ class ExtractiveBackend:
         return f"Extrait le plus pertinent: {passage[:600]}"
 
 
+def stream_text(llm: LLM, system: str, user: str, max_tokens: int) -> Iterator[str]:
+    """Stream tokens when the backend can; otherwise yield the whole text at once."""
+    if hasattr(llm, "stream"):
+        yield from llm.stream(system, user, max_tokens)
+    else:
+        yield llm.generate(system, user, max_tokens=max_tokens)
+
+
 def make_backend(name: str | None = None) -> LLM:
     name = name or config.LLM_BACKEND
     if name == "mlx":
         return MLXBackend(config.GEN_MODEL)
     if name == "openai":
-        return OpenAIBackend(config.LLM_BASE_URL, config.LLM_API_KEY, config.LLM_MODEL_NAME)
+        from regrag.generation.langchain_backend import LangChainBackend
+        return LangChainBackend()
     if name == "extractive":
         return ExtractiveBackend()
     raise ValueError(f"unknown backend: {name}")

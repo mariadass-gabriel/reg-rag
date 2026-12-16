@@ -49,6 +49,10 @@ def answer_question(
     if not hits or (min_score is not None and hits[0].score < min_score):
         return Answer(REFUSAL, True, hits=hits)
     text = llm.generate(SYSTEM, build_prompt(question, hits), max_tokens=max_tokens)
+    return to_answer(text, hits)
+
+
+def to_answer(text: str, hits: list[Hit]) -> Answer:
     refused = REFUSAL.lower()[:30] in text.lower()
     cited = [] if refused else parse_citations(text, hits)
     refs = sorted({c["ref"] for c in cited})

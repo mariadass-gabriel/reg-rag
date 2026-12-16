@@ -1,36 +1,22 @@
-"""FastAPI application: /health, /ask (RAG) and /agent."""
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+"""FastAPI application: /health, /ask, /ask/stream (SSE) and /agent."""
+import logging
 
-from regrag import __version__
+import httpx
+import openai
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from regrag import __version__, obs
+from regrag.api.schemas import (
+    AgentRequest,
+    AskRequest,
+    AskResponse,
+    HealthResponse,
+    StreamRequest)
 from regrag.api.service import RagService, build_service
+from regrag.api.stream import error_of, events
 
-
-class AskRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
-    k: int = Field(default=5, ge=1, le=20)
-    config: str | None = Field(default=None, pattern="^[ABC]$")
-
-
-class Passage(BaseModel):
-    ref: str
-    chunk_id: str
-    score: float
-    text: str
-
-
-class AskResponse(BaseModel):
-    answer: str
-    refused: bool
-    citations: list[str]
-    config: str
-    passages: list[Passage]
-    latency_s: float
-
-
-class AgentRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
-    max_steps: int = Field(default=6, ge=1, le=10)
+LOG = logging.getLogger("regrag.api")
 
 
 def create_app(
@@ -45,24 +31,50 @@ def create_app(
             state["service"] = build_service()
         return state["service"]
 
+    def get_agent():
+        if agent_factory is None:
+            raise HTTPException(status_code=501, detail="agent not configured")
+        if state["agent"] is None:
+            state["agent"] = agent_factory(get_service())
+        return state["agent"]
+
+    @app.exception_handler(httpx.HTTPError)
+    @app.exception_handler(openai.APIError)
+    @app.exception_handler(TimeoutError)
+    def failure(request: Request, exc: Exception) -> JSONResponse:
+        status, message = error_of(exc)
+        LOG.warning("%s failed: %s", request.url.path, type(exc).__name__)
+        return JSONResponse({"detail": message}, status_code=status)
+
     if eager:
         get_service()
 
-    @app.get("/health")
+    @app.get("/health", response_model=HealthResponse)
     def health() -> dict:
         return {"status": "ok", "version": __version__}
 
     @app.post("/ask", response_model=AskResponse)
     def ask(req: AskRequest) -> dict:
-        return get_service().ask(req.question, req.k, req.config)
+        service = get_service()
+        with obs.traced("/ask", req.question):
+            return service.ask(req.question, req.k, req.config)
+
+    @app.post("/ask/stream")
+    def ask_stream(req: StreamRequest) -> StreamingResponse:
+        agent = get_agent() if req.mode == "agent" else None
+        return StreamingResponse(
+            events(get_service(), agent, req), media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.post("/agent")
     def agent(req: AgentRequest) -> dict:
-        if agent_factory is None:
-            raise HTTPException(status_code=501, detail="agent not configured")
-        if state["agent"] is None:
-            state["agent"] = agent_factory(get_service())
-        return state["agent"].run(req.question, max_steps=req.max_steps)
+        runner = get_agent()
+        with obs.traced("/agent", req.question):
+            return runner.run(req.question, max_steps=req.max_steps)
+
+    @app.get("/metrics")
+    def metrics() -> dict:
+        return obs.METRICS.summary()
 
     return app
 
