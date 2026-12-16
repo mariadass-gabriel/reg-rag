@@ -7,7 +7,7 @@ from pathlib import Path
 
 MAX_LEN = 100
 ROOTS = ["src", "tests", "scripts"]
-SKIP_PARTS = {".venv", "data", "node_modules", "models"}
+SKIP_PARTS = {".venv", "data", "node_modules", "models", "ref"}
 CLOSER_ONLY = re.compile(r"^\s*[\)\]\}][\)\]\}:,]*\s*$")
 TRAILING_COMMA = re.compile(r",\s*$")
 
