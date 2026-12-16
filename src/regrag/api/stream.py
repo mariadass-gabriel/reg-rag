@@ -4,7 +4,7 @@ import logging
 import time
 from collections.abc import Iterator
 
-from regrag import config
+from regrag import config, obs
 from regrag.api.schemas import StreamRequest
 from regrag.api.service import RagService
 
@@ -27,16 +27,21 @@ def error_of(exc: Exception) -> tuple[int, str]:
 
 def events(service: RagService, agent, req: StreamRequest) -> Iterator[str]:
     deadline = time.monotonic() + config.REQUEST_TIMEOUT
+    trace = obs.RequestTrace(f"/ask/stream:{req.mode}", req.question)
+    error = None
     try:
         if req.mode == "agent":
-            source = agent.stream(req.question)
+            source = agent.stream(req.question, trace_config=trace.config())
         else:
-            source = service.ask_stream(req.question, req.k, req.config)
+            source = service.ask_stream(req.question, req.k, req.config, trace.config())
         for event, data in source:
             yield sse(event, data)
             if time.monotonic() > deadline and event != "done":
                 raise TimeoutError
     except Exception as exc:
         status, message = error_of(exc)
-        LOG.warning("stream failed: %s", type(exc).__name__)
+        error = type(exc).__name__
+        LOG.warning("stream failed: %s", error)
         yield sse("error", {"status": status, "message": message})
+    finally:
+        trace.finish(error)

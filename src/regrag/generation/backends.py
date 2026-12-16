@@ -106,7 +106,8 @@ def make_backend(name: str | None = None) -> LLM:
     if name == "mlx":
         return MLXBackend(config.GEN_MODEL)
     if name == "openai":
-        return OpenAIBackend(config.LLM_BASE_URL, config.LLM_API_KEY, config.LLM_MODEL_NAME)
+        from regrag.generation.langchain_backend import LangChainBackend
+        return LangChainBackend()
     if name == "extractive":
         return ExtractiveBackend()
     raise ValueError(f"unknown backend: {name}")

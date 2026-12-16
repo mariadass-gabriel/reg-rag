@@ -8,6 +8,14 @@ set -euo pipefail
 env_vars="REGRAG_LLM_BACKEND=openai,REGRAG_AGENT=langgraph,REGRAG_CONFIG=C"
 env_vars+=",REGRAG_LLM_BASE_URL=${LLM_BASE_URL},REGRAG_LLM_MODEL_NAME=${LLM_MODEL_NAME}"
 
+secrets="REGRAG_LLM_API_KEY=${LLM_SECRET}:latest"
+# Optional Langfuse tracing: two more secrets, created by hand, readable by the runtime account.
+if [ -n "${LANGFUSE_PUBLIC_SECRET:-}" ]; then
+    env_vars+=",REGRAG_TRACING=langfuse,LANGFUSE_HOST=${LANGFUSE_HOST:?}"
+    secrets+=",LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_SECRET}:latest"
+    secrets+=",LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_SECRET:?}:latest"
+fi
+
 gcloud run deploy "${SERVICE}" \
     --project "${PROJECT_ID}" \
     --region "${REGION}" \
@@ -21,6 +29,6 @@ gcloud run deploy "${SERVICE}" \
     --min-instances 0 \
     --max-instances 1 \
     --set-env-vars "${env_vars}" \
-    --set-secrets "REGRAG_LLM_API_KEY=${LLM_SECRET}:latest" \
+    --set-secrets "${secrets}" \
     --no-allow-unauthenticated \
     --quiet

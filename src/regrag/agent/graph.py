@@ -11,6 +11,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from regrag import obs
 from regrag.agent.lc_tools import langchain_tools, normalize_args
 from regrag.agent.loop import SYSTEM, TRACE_FILE, write_trace
 from regrag.agent.tools import Tools
@@ -120,7 +121,7 @@ class GraphAgent:
         limit = min(max_steps, MAX_STEPS)
         state = {"question": question, "max_steps": limit, "step": 0, "action": None,
                  "scratch": f"Question: {question}\n", "steps": [], "answer": ""}
-        return state, {"recursion_limit": 2 * limit + 5}
+        return state, {"recursion_limit": 2 * limit + 5} | (obs.current() or {})
 
     def _finish(self, question: str, steps: list[dict], answer: str) -> dict:
         result = {
@@ -134,9 +135,14 @@ class GraphAgent:
         state = self.graph.invoke(*self._start(question, max_steps))
         return self._finish(question, state["steps"], state["answer"])
 
-    def stream(self, question: str, max_steps: int = MAX_STEPS) -> Iterator[tuple[str, dict]]:
+    def stream(
+            self,
+            question: str,
+            max_steps: int = MAX_STEPS,
+            trace_config: dict | None = None) -> Iterator[tuple[str, dict]]:
         """Yield ("step", entry) and ("token", text) events, then ("done", result)."""
         state, settings = self._start(question, max_steps)
+        settings |= trace_config or {}
         steps, answer = [], ""
         for mode, payload in self.graph.stream(
                 state, settings, stream_mode=["updates", "messages"]):

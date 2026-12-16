@@ -143,6 +143,24 @@ depends on the home connection used for the measurement.
 - The deploy job only runs if the repository variable `DEPLOY_ENABLED` is `true`. Nothing has
   been deployed.
 
+## Reranking speed (2026-12-16)
+
+- Default unchanged (20 candidates). `REGRAG_RERANK_DEPTH` is an option: 10 candidates give
+  recall@5 0.984, MRR 0.918 and half the latency (6.1 s); 5 give 0.968, 0.909 and 3.3 s.
+- A lighter reranker model was not measured: fewer candidates needs no new model, and
+  `REGRAG_RERANK_MODEL` already allows changing it.
+- Below the requested `k`, the list is completed with the next fused candidates.
+
+## Observability (2026-12-16)
+
+- Langfuse rather than LangSmith: free cloud tier or self-hosting, and a masking hook.
+- One callback path for local metrics and Langfuse. The `openai` backend now goes through
+  LangChain so that its calls and token counts are traced.
+- Text is masked unless `REGRAG_TRACE_CONTENT=1`, including error messages (a leak found by a
+  test, see `SECURITY_NOTES.md`). The API local trace file follows the same switch.
+- Metrics are kept in memory, not in a store: with 0 to 1 instance they are only a live view.
+- Cost is an estimate from token counts and prices set by environment (0 for a local model).
+
 ## LoRA (phase 2)
 
 - Task: query rewriting (user question to formal regulatory query). Base model

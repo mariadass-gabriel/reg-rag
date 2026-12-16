@@ -9,3 +9,5 @@ notebooks
 tests
 __pycache__
 ref
+.env
+scripts/gcp/env.local

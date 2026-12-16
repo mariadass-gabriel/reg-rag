@@ -131,19 +131,20 @@ MRR chart from the saved result files (no computation, executed outputs included
 
 ```mermaid
 flowchart LR
-    S[EU Publications Office + ANSSI] --> P[parse + chunk with metadata]
-    P --> E[e5 embeddings]
-    P --> B[BM25]
-    Q[question] --> W[optional LoRA rewriter]
-    W --> E
-    W --> B
-    E --> F[RRF fusion]
-    B --> F
-    F --> R[bge cross-encoder reranker]
-    R --> G[LLM backend: MLX / OpenAI-compatible / extractive]
-    G --> A[answer with citations or refusal]
-    R --> T[agent tools: search, get_article, compare]
+    S[EU Publications Office + ANSSI] --> P[parse + chunk]
+    P --> I[e5 embeddings + BM25 index]
+    C[client] --> API[FastAPI: /ask, /ask/stream, /agent]
+    API --> R[hybrid retrieval RRF + reranker]
+    I --> R
+    API --> A[agent: hand-written or LangGraph]
+    A --> R
+    R --> G[LLM: MLX / OpenAI-compatible / extractive]
+    A --> G
+    API -. callbacks .-> T[local metrics /metrics]
+    API -. opt-in .-> L[Langfuse, text masked]
 ```
+
+The optional LoRA query rewriter is only used in evaluation (config D).
 
 ## Agent: hand-written or LangGraph
 
@@ -180,7 +181,8 @@ REGRAG_LLM_BASE_URL=http://localhost:8081/v1 REGRAG_LLM_MODEL_NAME=mlx-community
 `token`, then `done` or `error`), `POST /agent`, `GET /metrics`.
 
 ```bash
-curl -sN -X POST localhost:8000/ask/stream -H "content-type: application/json" -d '{"question": "Quel est le delai d alerte precoce NIS2 ?", "mode": "agent"}'
+curl -sN -X POST localhost:8000/ask/stream -H "content-type: application/json" \
+  -d '{"question": "Quel est le delai d alerte precoce NIS2 ?", "mode": "agent"}'
 ```
 
 `mode` is `rag` (default) or `agent`. Tokens are streamed with the `openai` backend and the
@@ -203,6 +205,71 @@ questions, Docker on an M4 Pro with 8 CPUs, not on Cloud Run
 No difference from the default is significant at n = 249, but the point estimate of recall@5
 drops by 0.02 at 5 candidates (interval [-0.044, 0.000]).
 
+## Run the API locally with a local LLM
+
+```bash
+python -m mlx_lm.server --model mlx-community/Qwen2.5-7B-Instruct-4bit --port 8081
+```
+
+```bash
+REGRAG_AGENT=langgraph REGRAG_LLM_BACKEND=openai REGRAG_LLM_BASE_URL=http://localhost:8081/v1 REGRAG_LLM_MODEL_NAME=mlx-community/Qwen2.5-7B-Instruct-4bit make serve
+```
+
+## Environment variables
+
+`.env.example` lists them all. The application does not read a `.env` file by itself.
+
+| Variable | Role | Default |
+|---|---|---|
+| `REGRAG_LLM_BACKEND` | `extractive`, `openai` or `mlx` | `extractive` |
+| `REGRAG_LLM_BASE_URL`, `_MODEL_NAME`, `_API_KEY` | OpenAI-compatible server | local |
+| `REGRAG_AGENT` | `legacy` or `langgraph` | `legacy` |
+| `REGRAG_CONFIG` | retrieval configuration A, B or C | `C` |
+| `REGRAG_RERANK_DEPTH` | candidates reranked | 20 |
+| `REGRAG_LLM_TIMEOUT`, `REGRAG_REQUEST_TIMEOUT` | seconds | 60, 240 |
+| `REGRAG_TRACING` | `langfuse` to send traces | off |
+| `LANGFUSE_PUBLIC_KEY`, `_SECRET_KEY`, `_HOST` | Langfuse project | none |
+| `REGRAG_TRACE_CONTENT` | `1` includes question and answer text in traces | 0 |
+| `REGRAG_PRICE_INPUT_PER_M`, `_OUTPUT_PER_M` | prices for the cost estimate | 0 |
+| `REGRAG_VERSION` | version label in traces | `dev` |
+
+## Observability
+
+Every request is followed through LangChain callbacks: agent steps, tool calls, duration of
+each, input and output tokens, estimated cost. One JSON line per request goes to stdout, without
+any text. `GET /metrics` gives the number of requests and errors, p50 and p95 latency and mean
+cost for the last 1000 requests of the running process.
+
+Langfuse is off by default. To use it, create a project (free cloud tier or self-hosted), then
+set `REGRAG_TRACING=langfuse` and the three `LANGFUSE_*` variables. It was tested with an
+in-memory exporter only, **never against a real Langfuse server**.
+
+To compare two versions on the 8 scenarios (with Langfuse on, each trace also gets an
+`evidence_coverage` score):
+
+```bash
+REGRAG_AGENT=legacy REGRAG_VERSION=legacy python -m regrag.agent.score run
+```
+
+```bash
+REGRAG_AGENT=langgraph REGRAG_VERSION=langgraph python -m regrag.agent.score run
+```
+
+```bash
+python -m regrag.agent.score compare legacy langgraph
+```
+
+These need the LLM variables above and `PYTHONPATH=src`. Local run (`results/versions/`):
+
+| Metric (mean per scenario) | hand-written | LangGraph |
+|---|---|---|
+| Evidence coverage | 0.938 | 0.938 |
+| Input tokens | 5789 | 8512 |
+| Output tokens | 590 | 857 |
+| Seconds | 23 | 34 |
+
+The LangGraph agent uses about 45% more tokens, because of the separate synthesis call.
+
 ## Deployment
 
 Prepared, **not launched**: nothing runs on GCP. The image keeps both models inside
@@ -224,6 +291,15 @@ an OpenAI-compatible API. Steps, once you accept the cost:
 
 ## Limitations
 
+- **No real load and no users.** No load test, no alerting, no dashboard. The only alerts
+  prepared are GCP budget alerts.
+- **Nothing is deployed.** The deploy scripts and job have never run, the amd64 image has not
+  been built here, and the new CI has not run on GitHub.
+- **Latency is high on CPU** (12 s per `/ask` with 8 CPUs locally; an agent question searches
+  several times). `/metrics` is per process and lost on restart.
+- **Remaining work**: run the setup and first deployment, test Langfuse against a real server,
+  add application authentication and rate limiting, replace the service account key with
+  Workload Identity Federation, stream the hand-written agent.
 - **Generated answers contain factual errors**, linked to the Qwen2.5-7B 4-bit generator (for
   example wrong regulation numbers for DORA). Check every statement against the cited article.
 - **Eval set generated by an LLM, not reviewed by hand** (40 questions ready in

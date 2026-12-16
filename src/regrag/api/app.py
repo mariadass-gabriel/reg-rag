@@ -6,7 +6,7 @@ import openai
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from regrag import __version__
+from regrag import __version__, obs
 from regrag.api.schemas import (
     AgentRequest,
     AskRequest,
@@ -55,7 +55,9 @@ def create_app(
 
     @app.post("/ask", response_model=AskResponse)
     def ask(req: AskRequest) -> dict:
-        return get_service().ask(req.question, req.k, req.config)
+        service = get_service()
+        with obs.traced("/ask", req.question):
+            return service.ask(req.question, req.k, req.config)
 
     @app.post("/ask/stream")
     def ask_stream(req: StreamRequest) -> StreamingResponse:
@@ -66,7 +68,13 @@ def create_app(
 
     @app.post("/agent")
     def agent(req: AgentRequest) -> dict:
-        return get_agent().run(req.question, max_steps=req.max_steps)
+        runner = get_agent()
+        with obs.traced("/agent", req.question):
+            return runner.run(req.question, max_steps=req.max_steps)
+
+    @app.get("/metrics")
+    def metrics() -> dict:
+        return obs.METRICS.summary()
 
     return app
 

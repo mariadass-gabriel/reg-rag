@@ -1,0 +1,79 @@
+{
+ "version": "legacy",
+ "agent": "legacy",
+ "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+ "rows": [
+  {
+   "scenario": 1,
+   "evidence_coverage": 1.0,
+   "seconds": 28.806,
+   "input_tokens": 6361,
+   "output_tokens": 678,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 2,
+   "evidence_coverage": 1.0,
+   "seconds": 21.7923,
+   "input_tokens": 8217,
+   "output_tokens": 419,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 3,
+   "evidence_coverage": 1.0,
+   "seconds": 22.653,
+   "input_tokens": 4455,
+   "output_tokens": 776,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 4,
+   "evidence_coverage": 1.0,
+   "seconds": 17.6233,
+   "input_tokens": 3348,
+   "output_tokens": 393,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 5,
+   "evidence_coverage": 1.0,
+   "seconds": 15.4207,
+   "input_tokens": 2770,
+   "output_tokens": 349,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 6,
+   "evidence_coverage": 1.0,
+   "seconds": 20.596,
+   "input_tokens": 7357,
+   "output_tokens": 616,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 7,
+   "evidence_coverage": 0.5,
+   "seconds": 29.1361,
+   "input_tokens": 5293,
+   "output_tokens": 824,
+   "cost": 0.0,
+   "trace_id": null
+  },
+  {
+   "scenario": 8,
+   "evidence_coverage": 1.0,
+   "seconds": 26.0753,
+   "input_tokens": 8509,
+   "output_tokens": 666,
+   "cost": 0.0,
+   "trace_id": null
+  }
+ ]
+}

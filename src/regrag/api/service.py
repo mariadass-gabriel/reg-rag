@@ -4,7 +4,9 @@ import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from regrag import config
+from langchain_core.runnables import RunnableLambda
+
+from regrag import config, obs
 from regrag.generation.backends import LLM, make_backend, stream_text
 from regrag.generation.rag import (
     REFUSAL,
@@ -26,14 +28,20 @@ class RagService:
     default_config: str = "C"
     min_score: float | None = None
 
+    def _retrieve(self, question: str, k: int, used: str, trace_config: dict | None) -> list:
+        search = RunnableLambda(
+            lambda q: self.retriever.search(q, k=k, config=used), name="retrieve")
+        return search.invoke(question, config=trace_config)
+
     def ask_stream(
             self,
             question: str,
             k: int = 5,
-            rag_config: str | None = None) -> Iterator[tuple[str, dict]]:
+            rag_config: str | None = None,
+            trace_config: dict | None = None) -> Iterator[tuple[str, dict]]:
         used = rag_config or self.default_config
         start = time.time()
-        hits = self.retriever.search(question, k=k, config=used)
+        hits = self._retrieve(question, k, used, trace_config)
         yield "step", {"action": "retrieve", "refs": [h.chunk["ref"] for h in hits]}
         threshold = self.min_score if used == "C" else None
         if not hits or (threshold is not None and hits[0].score < threshold):
@@ -41,7 +49,10 @@ class RagService:
             yield "token", {"text": text}
         else:
             parts = []
+            # read by the backend on its first step, which runs before the first yield
+            obs.CURRENT.set(trace_config)
             for part in stream_text(self.llm, SYSTEM, build_prompt(question, hits), 400):
+                obs.CURRENT.set(None)
                 parts.append(part)
                 yield "token", {"text": part}
             text = "".join(parts).strip()
@@ -53,7 +64,7 @@ class RagService:
     def ask(self, question: str, k: int = 5, rag_config: str | None = None) -> dict:
         used = rag_config or self.default_config
         start = time.time()
-        hits = self.retriever.search(question, k=k, config=used)
+        hits = self._retrieve(question, k, used, obs.current())
         threshold = self.min_score if used == "C" else None
         answer: Answer = answer_question(question, hits, self.llm, min_score=threshold)
         return {
