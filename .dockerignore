@@ -11,3 +11,5 @@ __pycache__
 ref
 .env
 scripts/gcp/env.local
+.venv-vllm/
+.venv-litellm/

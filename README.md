@@ -312,6 +312,46 @@ an OpenAI-compatible API. Steps, once you accept the cost:
    `IMAGE=... CONFIRM_DEPLOY=yes scripts/gcp/deploy.sh`.
 5. Reach the private service with `gcloud run services proxy <SERVICE> --region <REGION>`.
 
+## Local test of vLLM and LiteLLM (2026-12-17)
+
+**Tested locally on Apple Silicon** (M4 Pro, 24 GB, macOS 26.4). No GPU server, no cloud.
+**Measured under memory pressure on a 24 GB machine with other applications open** (swap 76 to
+84 % used), so the two servers are **not reliably compared**.
+
+Both servers ran the same model, `mlx-community/Qwen2.5-1.5B-Instruct-4bit`, one at a time, KV
+cache capped at 1 GiB, two alternating rounds each, 40 requests per series (20 questions twice),
+temperature 0, at most 200 output tokens. Ranges are the two rounds.
+
+| Measure | mlx_lm.server 0.32.2 | vLLM 0.35.0 (vLLM-Metal) |
+|---|---|---|
+| Sequential, latency p50 (s) | 1.83 - 1.89 | 1.83 - 1.96 |
+| Sequential, latency p95 (s) | 2.37 - 2.46 | 2.36 - 2.39 |
+| Sequential, output tokens/s | 65.6 - 66.8 | 66.0 - 66.5 |
+| Concurrency 4, latency p50 (s) | 7.21 - 7.31 | 5.73 - 5.82 |
+| Concurrency 4, latency p95 (s) | 8.45 - 8.46 | 9.84 - 9.90 |
+| Concurrency 4, output tokens/s, total | 67.2 - 67.8 | 82.2 - 85.8 |
+| Agent evidence coverage, 8 scenarios | 0.438 | 0.188 |
+
+- Sequentially the gaps are within noise: no conclusion.
+- At concurrency 4 the ranges do not overlap, but two rounds under memory pressure are not
+  enough to conclude.
+- Coverage is indicative only (8 scenarios, a 1.5B model). Do not compare it with the published
+  figures, obtained with Qwen 7B. The two servers gave different figures for the same weights at
+  temperature 0; the cause was not investigated.
+- Both servers compute with MLX. This says nothing about vLLM on a GPU server.
+
+```bash
+benchmarks/run_vllm_local.sh mlx_lm latency my_mlx_lm
+```
+
+```bash
+benchmarks/run_vllm_local.sh vllm latency my_vllm
+```
+
+Build the prompts once before the first run (`python benchmarks/vllm_local.py prompts`). Each
+run adds a round to `results/vllm_local_<label>.json`. vLLM lives in `.venv-vllm/` (ignored by
+git); its installation is described in `docs/DECISIONS.md`.
+
 ## Limitations
 
 - **No real load, no users, no alerts.** No load test, no dashboard, no alert configured or

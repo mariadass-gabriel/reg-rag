@@ -216,3 +216,21 @@ depends on the home connection used for the measurement.
 | LoRA training, 3 epochs (1.5B) | about 130 s |
 | Config D / D0 retrieval eval (rewriting + rerank) | 1052 s / 1118 s |
 | Agent vs RAG, 8 scenarios | about 10 min (not logged precisely) |
+
+## Local test of vLLM (2026-12-17)
+
+- Model: `Qwen2.5-1.5B-Instruct-4bit` (MLX, revision 8b403126, Apache 2.0): small enough for
+  24 GB, same files for both servers. Python 3.12, separate `.venv-vllm/`, nothing added to
+  the project requirements.
+- vLLM-Metal installed by hand instead of `install.sh`, which fetches a second script from the
+  network, may run `curl | sh` for `uv` and writes to the home folder. Same order as the script,
+  no sudo, release v0.35.0 wheels checked against the SHA-256 published by GitHub: vllm, then
+  vllm-metal, then the torch 2.16.0.dev20261130 nightly it requires (pip reports the expected
+  conflict with the torch pin of vllm). Its dependencies were not hash-checked, and mlx-lm comes
+  from a pinned git commit. About 690 MB downloaded, 2.4 GB on disk.
+- Method: prompts built once with config C, then measured without the embedder or reranker;
+  one server at a time; 1 GiB KV cache on both; a unique prefix per request against prefix
+  caching; nearest-rank percentiles; memory and swap recorded before each series.
+- A comparison counts only if the ranges of two rounds do not overlap and swap use stays under
+  80 %. Swap was at 76 to 84 %, so no result is treated as conclusive.
+- A first vLLM run with a 6 GB cache and the reranker loaded was discarded and is not reported.

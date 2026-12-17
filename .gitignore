@@ -12,3 +12,6 @@ data/lora/*.safetensors
 data/raw/anssi_homologation_2025.pdf
 ref/
 scripts/gcp/env.local
+.venv-vllm/
+.venv-litellm/
+benchmarks/prompts.local.json
