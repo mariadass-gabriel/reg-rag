@@ -316,7 +316,8 @@ an OpenAI-compatible API. Steps, once you accept the cost:
 
 **Tested locally on Apple Silicon** (M4 Pro, 24 GB, macOS 26.4). No GPU server, no cloud.
 **Measured under memory pressure on a 24 GB machine with other applications open** (swap 76 to
-84 % used), so the two servers are **not reliably compared**.
+84 % used). **The comparison of mlx_lm.server with vLLM is not conclusive**: no speed gain is
+claimed for either one.
 
 Both servers ran the same model, `mlx-community/Qwen2.5-1.5B-Instruct-4bit`, one at a time, KV
 cache capped at 1 GiB, two alternating rounds each, 40 requests per series (20 questions twice),
@@ -330,13 +331,13 @@ temperature 0, at most 200 output tokens. Ranges are the two rounds.
 | Concurrency 4, latency p50 (s) | 7.21 - 7.31 | 5.73 - 5.82 |
 | Concurrency 4, latency p95 (s) | 8.45 - 8.46 | 9.84 - 9.90 |
 | Concurrency 4, output tokens/s, total | 67.2 - 67.8 | 82.2 - 85.8 |
-| Agent evidence coverage, 8 scenarios | 0.438 | 0.188 |
+| Agent coverage: indicative only, small model (1) | 0.438 | 0.188 |
 
 - Sequentially the gaps are within noise: no conclusion.
 - At concurrency 4 the ranges do not overlap, but two rounds under memory pressure are not
   enough to conclude.
-- Coverage is indicative only (8 scenarios, a 1.5B model). Do not compare it with the published
-  figures, obtained with Qwen 7B. The two servers gave different figures for the same weights at
+- (1) Evidence coverage on 8 scenarios: **indicative only, small model (1.5B), not comparable to
+  the published results (7B)**. The two servers gave different figures for the same weights at
   temperature 0; the cause was not investigated.
 - Both servers compute with MLX. This says nothing about vLLM on a GPU server.
 
@@ -375,11 +376,14 @@ Swap was 73 to 77 % used. Ranges are the two rounds.
   does not show that the overhead is zero.
 - One vLLM series through the gateway, at concurrency 4, was far slower than the other (the upper
   values of the last column). The cause was not investigated.
-- The agent gave the same coverage through the gateway as directly (0.438 and 0.188).
+- The agent gave the same coverage through the gateway as in the earlier direct runs (0.438 with
+  mlx_lm.server, 0.188 with vLLM): indicative only, small model, not comparable to the published
+  results (7B).
 - Checked in both sessions: the proxy listened on 127.0.0.1 only, its environment held no cloud
-  or Langfuse variable, requests without the key or with a wrong one were refused, the key was
-  absent from logs and result files, and no address outside the machine was tried. A macOS sandbox
-  blocked outside connections during the runs (`results/vllm_local_gateway_checks_*.json`).
+  or Langfuse variable, a request without the key was refused, the key was absent from logs and
+  result files, and no address outside the machine was recorded. The record covers Python code; a
+  macOS sandbox blocked outside connections for the whole process
+  (`results/vllm_local_gateway_checks_*.json`). A wrong key was refused in a separate probe.
 
 ```bash
 benchmarks/run_gateway.sh mlx_lm

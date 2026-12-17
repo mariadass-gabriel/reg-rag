@@ -248,6 +248,8 @@ depends on the home connection used for the measurement.
 - Installed in a new `.venv-litellm/` from `deploy/litellm_requirements.lock` (117 wheels,
   `--require-hashes --only-binary=:all:`, about 148 MB). The hashes come from PyPI at resolution
   time; the LiteLLM wheel hash matches the one PyPI lists for 1.106.2.
+- `litellm[proxy]` pulls cloud SDKs (boto3 among them). They stay in the separate environment,
+  which the proxy runs with no cloud variable and an empty HOME. No cloud service is used.
 - LiteLLM refuses to start without a master key. The guard stays active:
   `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY` is not set. A random key is generated at
   each launch (`secrets.token_urlsafe`), passed only through environment variables, never written
