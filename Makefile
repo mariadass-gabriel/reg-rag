@@ -43,6 +43,9 @@ serve:
 test:
 	$(PY) -m pytest -q
 
+test-local:
+	REGRAG_LOCAL_TESTS=1 HF_HUB_OFFLINE=1 $(PY) -m pytest -q tests/test_regression.py
+
 lint:
 	$(PY) -m ruff check src tests scripts
 	$(PY) scripts/check_style.py

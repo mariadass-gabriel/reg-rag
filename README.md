@@ -385,8 +385,27 @@ Swap was 73 to 77 % used. Ranges are the two rounds.
 benchmarks/run_gateway.sh mlx_lm
 ```
 
+## Retrieval non-regression test
+
+`tests/test_regression.py` runs on a fixed subset of 30 evaluation questions, without any LLM.
+The thresholds come from what was measured on these 30 questions (recall@5 1.000; MRR 0.928 for
+config B, 0.967 for C), minus a small margin. The published full-set figures (0.968 and 0.988 on
+249 questions) are a reference, not the threshold.
+
+**The CI tests neither the reranker nor the encoding of the questions.** It checks config B with
+30 query vectors frozen in `tests/data/regression_queries.npz` (47 kB, made by
+`scripts/make_regression_vectors.py`). Config C, with the reranker (0.988 published), is tested
+locally only:
+
+```bash
+make test-local
+```
+
 ## Limitations
 
+- **Local tests of vLLM and LiteLLM only**: no GPU, no real load, no deployment. The machine
+  was short of memory during the measurements.
+- **The regression test is coarse**: 30 questions, and recall@5 is 1.0 on them.
 - **No real load, no users, no alerts.** No load test, no dashboard, no alert configured or
   running (the setup script, never run, would create GCP budget alerts).
 - **Deployment is untested.** The setup script, deploy script and deploy job have never run, and

@@ -257,3 +257,16 @@ depends on the home connection used for the measurement.
 - `sandbox-exec` denies connections leaving the machine and an audit hook records the addresses
   tried by Python code. `sandbox-exec` is deprecated by Apple: this is a local safeguard only.
 - Without a database LiteLLM answers 500 to a request with no key and 400 to a wrong key.
+
+## Retrieval non-regression test (2026-12-17)
+
+- 30 questions drawn with seed 42. Floors: recall@5 0.96 (one lost question passes, two fail) and
+  MRR 0.89 (B) or 0.93 (C), about 0.03 to 0.04 under the values measured on the subset. The
+  published full-set figures are quoted in the test as a reference only.
+- MRR was added to the requested recall@5, which is saturated at 1.0 on the subset.
+- CI has no torch: query vectors are frozen (float16, 30 x 768, 47 kB) and the test covers the
+  index, BM25, fusion and chunks. Embedder and reranker are tested with `make test-local`
+  (about 2 minutes on the constrained machine), which also checks that the live embedder still
+  matches the frozen vectors.
+- Sanity check: random dense scores, random BM25 scores and an index shifted by one chunk each
+  make the CI test fail. No workflow file was changed.
