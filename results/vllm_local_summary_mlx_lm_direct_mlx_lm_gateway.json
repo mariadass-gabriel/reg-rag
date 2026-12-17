@@ -1,0 +1,89 @@
+{
+ "compared": [
+  "mlx_lm_direct",
+  "mlx_lm_gateway"
+ ],
+ "swap_above_limit": false,
+ "conclusive": false,
+ "metrics": [
+  {
+   "concurrency": 1,
+   "metric": "latency_p50_s",
+   "mlx_lm_direct": [
+    1.876,
+    1.893
+   ],
+   "mlx_lm_gateway": [
+    1.882,
+    1.894
+   ],
+   "ranges_overlap": true
+  },
+  {
+   "concurrency": 1,
+   "metric": "latency_p95_s",
+   "mlx_lm_direct": [
+    2.398,
+    2.522
+   ],
+   "mlx_lm_gateway": [
+    2.411,
+    2.453
+   ],
+   "ranges_overlap": true
+  },
+  {
+   "concurrency": 1,
+   "metric": "tokens_per_second_total",
+   "mlx_lm_direct": [
+    66.2,
+    67.9
+   ],
+   "mlx_lm_gateway": [
+    67.4,
+    67.4
+   ],
+   "ranges_overlap": true
+  },
+  {
+   "concurrency": 4,
+   "metric": "latency_p50_s",
+   "mlx_lm_direct": [
+    7.246,
+    7.315
+   ],
+   "mlx_lm_gateway": [
+    7.155,
+    7.565
+   ],
+   "ranges_overlap": true
+  },
+  {
+   "concurrency": 4,
+   "metric": "latency_p95_s",
+   "mlx_lm_direct": [
+    8.684,
+    8.718
+   ],
+   "mlx_lm_gateway": [
+    8.53,
+    8.704
+   ],
+   "ranges_overlap": true
+  },
+  {
+   "concurrency": 4,
+   "metric": "tokens_per_second_total",
+   "mlx_lm_direct": [
+    66.3,
+    67.7
+   ],
+   "mlx_lm_gateway": [
+    66.6,
+    68.9
+   ],
+   "ranges_overlap": true
+  }
+ ],
+ "label": "summary_mlx_lm_direct_mlx_lm_gateway"
+}

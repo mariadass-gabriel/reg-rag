@@ -352,6 +352,39 @@ Build the prompts once before the first run (`python benchmarks/vllm_local.py pr
 run adds a round to `results/vllm_local_<label>.json`. vLLM lives in `.venv-vllm/` (ignored by
 git); its installation is described in `docs/DECISIONS.md`.
 
+### LiteLLM gateway in front of the two servers
+
+LiteLLM 1.106.2 exposes two logical names, `local-mlx` and `local-vllm`
+(`deploy/litellm_config.yaml`). reg-rag only needs four environment variables
+(`REGRAG_LLM_BACKEND=openai`, `_BASE_URL=http://127.0.0.1:4000/v1`, `_MODEL_NAME`, `_API_KEY`); no
+agent code changed. `deploy/with_litellm.py -- <command>` starts the proxy with a single-use key,
+runs the command with that key in its environment, then stops the proxy.
+
+Same method as above, direct and through the gateway, alternating, with the same server process.
+Swap was 73 to 77 % used. Ranges are the two rounds.
+
+| Measure | mlx direct | mlx gateway | vLLM direct | vLLM gateway |
+|---|---|---|---|---|
+| Sequential, p50 (s) | 1.88 - 1.89 | 1.88 - 1.89 | 1.94 - 2.01 | 1.91 - 2.02 |
+| Sequential, p95 (s) | 2.40 - 2.52 | 2.41 - 2.45 | 2.44 - 2.57 | 2.55 - 2.60 |
+| Concurrency 4, p50 (s) | 7.25 - 7.32 | 7.16 - 7.57 | 5.80 - 5.82 | 5.79 - 10.55 |
+| Concurrency 4, p95 (s) | 8.68 - 8.72 | 8.53 - 8.70 | 9.59 - 10.19 | 10.17 - 17.46 |
+| Concurrency 4, tokens/s | 66.3 - 67.7 | 66.6 - 68.9 | 81.2 - 81.5 | 49.6 - 83.7 |
+
+- No added latency was measurable: the direct and gateway ranges overlap on every measure. This
+  does not show that the overhead is zero.
+- One vLLM series through the gateway, at concurrency 4, was far slower than the other (the upper
+  values of the last column). The cause was not investigated.
+- The agent gave the same coverage through the gateway as directly (0.438 and 0.188).
+- Checked in both sessions: the proxy listened on 127.0.0.1 only, its environment held no cloud
+  or Langfuse variable, requests without the key or with a wrong one were refused, the key was
+  absent from logs and result files, and no address outside the machine was tried. A macOS sandbox
+  blocked outside connections during the runs (`results/vllm_local_gateway_checks_*.json`).
+
+```bash
+benchmarks/run_gateway.sh mlx_lm
+```
+
 ## Limitations
 
 - **No real load, no users, no alerts.** No load test, no dashboard, no alert configured or

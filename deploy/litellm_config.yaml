@@ -1,0 +1,19 @@
+# Local test only: one logical name per local server, dummy keys, no callbacks.
+model_list:
+  - model_name: local-mlx
+    litellm_params:
+      model: openai/mlx-community/Qwen2.5-1.5B-Instruct-4bit
+      api_base: http://127.0.0.1:8083/v1
+      api_key: dummy
+  - model_name: local-vllm
+    litellm_params:
+      model: openai/mlx-community/Qwen2.5-1.5B-Instruct-4bit
+      api_base: http://127.0.0.1:8082/v1
+      api_key: dummy
+
+litellm_settings:
+  telemetry: false
+  num_retries: 0
+
+router_settings:
+  num_retries: 0

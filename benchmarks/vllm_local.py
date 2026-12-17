@@ -177,7 +177,10 @@ def set_environment(args: argparse.Namespace) -> None:
 
 def latency(args: argparse.Namespace) -> None:
     prompts = json.loads(PROMPTS.read_text()) * args.repeats
-    with httpx.Client(base_url=args.base_url.rstrip("/") + "/", timeout=300) as client:
+    key = os.environ.get("REGRAG_LLM_API_KEY")
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    url = args.base_url.rstrip("/") + "/"
+    with httpx.Client(base_url=url, headers=headers, timeout=300) as client:
         request_once(client, args.model, prompts[0])
         phases = [run_phase(client, args.model, prompts, n) for n in (1, 4)]
     result = load_result(args)

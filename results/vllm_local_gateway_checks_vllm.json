@@ -1,0 +1,26 @@
+{
+ "proxy_variable_names": [
+  "AUDIT_LOG",
+  "HOME",
+  "LITELLM_LOCAL_MODEL_COST_MAP",
+  "LITELLM_MASTER_KEY",
+  "LITELLM_MODE",
+  "PATH",
+  "__CF_USER_TEXT_ENCODING",
+  "__PYVENV_LAUNCHER__"
+ ],
+ "listening": [
+  "127.0.0.1:4000"
+ ],
+ "status_without_key": 500,
+ "sandbox_blocks_external_connection": true,
+ "addresses_tried": [
+  "socket.connect ('127.0.0.1', 8082)",
+  "socket.connect ('127.0.0.1', 8083)",
+  "socket.connect ('localhost', 4000)"
+ ],
+ "addresses_tried_outside_loopback": [],
+ "sampled_connections_outside_loopback": [],
+ "files_scanned_for_key": 5,
+ "key_found_in_files": false
+}

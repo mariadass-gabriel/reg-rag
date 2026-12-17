@@ -234,3 +234,26 @@ depends on the home connection used for the measurement.
 - A comparison counts only if the ranges of two rounds do not overlap and swap use stays under
   80 %. Swap was at 76 to 84 %, so no result is treated as conclusive.
 - A first vLLM run with a 6 GB cache and the reranker loaded was discarded and is not reported.
+
+## LiteLLM gateway, local test (2026-12-17)
+
+- Version: `litellm[proxy]==1.106.2`, the version to pin named by the official notice of
+  2026-10-21 (https://docs.litellm.ai/blog/security-incident-oct-21-2026), which states that
+  1.107.0 was compromised. 1.82.7 and 1.82.8 were too (notice of March 2026). No notice read
+  declares any version published after the October incident as safe, so none was taken,
+  including 1.114.0.
+- Accepted risk: advisories published later, several on 2026-12-16, apply to 1.106.2. Those
+  read concern access control between users of a shared proxy. This one listens on 127.0.0.1,
+  has no users and only holds dummy keys for local servers. Do not expose it.
+- Installed in a new `.venv-litellm/` from `deploy/litellm_requirements.lock` (117 wheels,
+  `--require-hashes --only-binary=:all:`, about 148 MB). The hashes come from PyPI at resolution
+  time; the LiteLLM wheel hash matches the one PyPI lists for 1.106.2.
+- LiteLLM refuses to start without a master key. The guard stays active:
+  `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY` is not set. A random key is generated at
+  each launch (`secrets.token_urlsafe`), passed only through environment variables, never written
+  or printed, and gone when the processes stop.
+- Proxy environment built from scratch, temporary HOME, `LITELLM_MODE=PRODUCTION` (no `.env`
+  loading), local model cost map, telemetry off, no Langfuse callback.
+- `sandbox-exec` denies connections leaving the machine and an audit hook records the addresses
+  tried by Python code. `sandbox-exec` is deprecated by Apple: this is a local safeguard only.
+- Without a database LiteLLM answers 500 to a request with no key and 400 to a wrong key.
